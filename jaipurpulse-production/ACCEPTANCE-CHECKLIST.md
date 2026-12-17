@@ -15,6 +15,7 @@
 - [ ] Submit valid consumer enquiry; confirm exactly one record in admin.
 - [ ] Invalid phone, missing consent, honeypot and oversized fields are rejected.
 - [ ] Repeat submissions hit rate limits.
+- [ ] Submit a CityPulse poll response; verify the aggregate results update without exposing individual responses.
 - [ ] Submit business profile request; verify it appears in pending requests.
 - [ ] Convert a request to a draft, edit it, verify details and publish.
 - [ ] Confirm public phone and website are hidden unless explicit business-owner permission is recorded.
