@@ -12,6 +12,10 @@ PHP 8.1+, vanilla HTML/CSS/JavaScript and JSON file storage. Designed for a sing
 - CSRF protection, password hashing, session expiry, security headers, locked atomic JSON writes and audit trail.
 - JSON data files are stored outside the public document root.
 
+## Intelligence-system product direction
+
+See [INTELLIGENCE-SYSTEM-BLUEPRINT.md](INTELLIGENCE-SYSTEM-BLUEPRINT.md) for the consumer decision-support model, category-specific tools, progressive smart forms, requirement-quality rubric, vendor marketing-efficiency product, demand intelligence architecture, consent model, founder workflows, KPIs and phased delivery roadmap. This is the product blueprint; the listed capabilities are not all implemented yet. The current application remains a pilot baseline with a limited calculator set and generic lead form.
+
 ## Search intelligence and content factory blueprint
 
 See [CONTENT-INTELLIGENCE-FACTORY.md](CONTENT-INTELLIGENCE-FACTORY.md) for the product and implementation specification. It defines a founder-operated workflow to collect first-party search behaviour, import Search Console/Trends CSV exports, normalize and cluster query intent at locality/category level, score opportunities transparently, create editorial briefs, review and publish useful content, and attribute enquiries to content pages.
