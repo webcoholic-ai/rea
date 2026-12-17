@@ -21,6 +21,9 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: DENY');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
+ini_set('display_errors','0');
+error_reporting(E_ALL);
+set_exception_handler(function(Throwable $error): void { error_log('JaipurPulse unhandled exception: '.$error->getMessage()); if(!headers_sent()){http_response_code(500);header('Content-Type: text/plain; charset=utf-8');} echo 'Something went wrong. Please try again later.'; });
 header('Cache-Control: no-store');
 if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
 
@@ -28,7 +31,10 @@ $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 $path = parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/';
 $path = '/' . trim($path, '/');
 if ($path === '//') $path = '/';
+if (str_starts_with($path, '/admin') || $path === '/health') header('X-Robots-Tag: noindex, nofollow');
 
+if ($path === '/robots.txt' && $method === 'GET') { header('Content-Type: text/plain; charset=utf-8'); echo "User-agent: *\\nAllow: /\\nDisallow: /admin\\nDisallow: /health\\nSitemap: " . rtrim((string)$config['base_url'],'/') . "/sitemap.xml\\n"; exit; }
+if ($path === '/sitemap.xml' && $method === 'GET') { header('Content-Type: application/xml; charset=utf-8'); $base=rtrim((string)$config['base_url'],'/'); echo '<?xml version="1.0" encoding="UTF-8"?>'; echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'; foreach([$base.'/'] as $url) echo '<url><loc>'.htmlspecialchars($url,ENT_XML1,'UTF-8').'</loc></url>'; foreach(jp_store_read('businesses') as $b) if(($b['status']??'')==='published') { $url=$base.'/business/'.rawurlencode((string)$b['slug']); echo '<url><loc>'.htmlspecialchars($url,ENT_XML1,'UTF-8').'</loc></url>'; } echo '</urlset>'; exit; }
 if ($path === '/health' && $method === 'GET') {
     try {
         jp_data_path('health_check');
@@ -112,7 +118,7 @@ if (str_starts_with($path,'/admin')) {
         if(!$lead){http_response_code(404);jp_admin_page('Not found','<div class="panel">Enquiry not found.</div>');exit;}jp_admin_lead_detail($lead);exit;
     }
     if ($path === '/admin/lead-update' && $method === 'POST') {
-        jp_verify_csrf();$id=(string)($_POST['id']??'');$status=(string)($_POST['status']??'new');$assignment=(string)($_POST['assigned_business_id']??'');$note=trim((string)($_POST['admin_note']??''));$allowed=['new','contacted','qualified','won','lost'];
+        jp_verify_csrf();$id=(string)($_POST['id']??'');$status=(string)($_POST['status']??'new');$assignment=(string)($_POST['assigned_business_id']??'');$note=trim((string)($_POST['admin_note']??''));$allowed=['new','contacted','qualified','introduced','won','lost'];
         if(!in_array($status,$allowed,true)||jp_length($note)>1000){jp_flash('error','Invalid update.');jp_redirect('/admin/leads');}
         if($assignment!==''){$found=false;foreach(jp_store_read('businesses') as $b)if(($b['id']??'')===$assignment&&($b['status']??'')==='published')$found=true;if(!$found){jp_flash('error','Select a published business or leave the assignment blank.');jp_redirect('/admin/lead?id='.rawurlencode($id));}}
         $updated=jp_store_mutate('leads',function(array &$rows)use($id,$status,$assignment,$note):bool{foreach($rows as &$lead)if(($lead['id']??'')===$id){$lead['status']=$status;$lead['assigned_business_id']=$assignment;$lead['admin_note']=$note;$lead['updated_at']=date(DATE_ATOM);return true;}return false;});
