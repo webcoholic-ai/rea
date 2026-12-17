@@ -6,7 +6,7 @@ PHP 8.1+, vanilla HTML/CSS/JavaScript and JSON file storage. Designed for a sing
 
 - Consumer-first JaipurPulse home page, service discovery and free calculators.
 - Consumer enquiry capture with explicit consent, honeypot and IP-fingerprint rate limiting.
-- Anonymous CityPulse poll capture.
+- Anonymous CityPulse poll capture with public aggregate results.
 - Business profile intake and published business microsites at `/business/{slug}`.
 - Private admin login, dashboard, lead pipeline, manual lead assignment, business management and CSV export.
 - CSRF protection, password hashing, session expiry, security headers, locked atomic JSON writes and audit trail.
