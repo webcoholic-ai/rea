@@ -113,10 +113,14 @@ function jp_intent_analyze(string $query, array $context = []): array {
     arsort($scores);
     $active = [];
     foreach ($scores as $id => $score) if ($score > 0) $active[] = $id;
+    $isFollowUp = count(preg_split('/\s+/u', $text) ?: []) <= 12 && preg_match('/\b(actually|also|instead|what about|and|make it|change|increase|decrease|that|this|same|it|there|within|budget)\b/i', $text) === 1;
+    if (!$active && $isFollowUp && !empty($context['categories']) && is_array($context['categories'])) {
+        foreach ($context['categories'] as $contextCategory) if (isset($catalog[$contextCategory])) $active[] = $contextCategory;
+    }
     $primary = $active[0] ?? null;
     $secondary = array_slice($active, 1, 5);
     $totalScore = array_sum($scores);
-    $confidence = $totalScore > 0 ? min(0.96, 0.48 + (($scores[$primary] ?? 0) / max(1, $totalScore)) * 0.45) : 0.18;
+    $confidence = $totalScore > 0 ? min(0.96, 0.48 + (($scores[$primary] ?? 0) / max(1, $totalScore)) * 0.45) : ($active ? 0.62 : 0.18);
 
     $intentType = 'exploratory';
     if (preg_match('/\b(compare|comparison|versus|vs\.?|better|difference|which one|cheaper)\b/i', $text)) $intentType = 'comparative';
@@ -132,7 +136,7 @@ function jp_intent_analyze(string $query, array $context = []): array {
     elseif (preg_match('/\b(within 30 days|this month|next month|within a month)\b/i', $text)) $readiness = 'ready_soon';
     elseif (preg_match('/\b(within 3 months|3-6 months|six months|next quarter)\b/i', $text)) $readiness = 'planning';
 
-    $localities = ['Mansarovar','Vaishali Nagar','Jagatpura','Malviya Nagar','Pratap Nagar','C-Scheme','Jhotwara','Sanganer','Sitapura','Tonk Road','Ajmer Road','Raja Park','Bani Park','Civil Lines','Vidhyadhar Nagar','Murlipura','Sodala','Shyam Nagar','Durgapura','Patrakar Colony','Dadu Dayal Nagar','Gopalpura','JLN Marg','Nirman Nagar','Pink City'];
+    $localities = ['Jaipur','Mansarovar','Vaishali Nagar','Jagatpura','Malviya Nagar','Pratap Nagar','C-Scheme','Jhotwara','Sanganer','Sitapura','Tonk Road','Ajmer Road','Raja Park','Bani Park','Civil Lines','Vidhyadhar Nagar','Murlipura','Sodala','Shyam Nagar','Durgapura','Patrakar Colony','Dadu Dayal Nagar','Gopalpura','JLN Marg','Nirman Nagar','Pink City'];
     $locality = null;
     foreach ($localities as $candidate) if (jp_intent_match_term($text, $candidate)) { $locality = $candidate; break; }
     if ($locality === null && !empty($context['locality'])) $locality = (string)$context['locality'];
@@ -153,7 +157,9 @@ function jp_intent_analyze(string $query, array $context = []): array {
     if (preg_match('/\b(\d{2,6})\s*(?:sq\.?\s*ft|sqft|square feet)\b/i', $text, $m)) $entities['area_sqft'] = (int)$m[1];
     if (preg_match('/\b(\d{1,4})\s*(?:guests|people|persons)\b/i', $text, $m)) $entities['guest_count'] = (int)$m[1];
     if (preg_match('/\b(\d{1,2})\s*(?:year old|years old|yr old)\b/i', $text, $m)) $entities['age_years'] = (int)$m[1];
-    if (preg_match('/\b(plot|land)\s*(?:of\s*)?(\d{2,4})\s*(?:sq\.?\s*yd|square yards|yards)\b/i', $text, $m)) $entities['plot_area_sqyd'] = (int)$m[2];
+    if (preg_match('/\b(plot|land)\s*(?:of\s*)?(\d{2,4})\s*(?:sq\.?\s*yd|square yards|yards|yard)\b/i', $text, $m)) $entities['plot_area_sqyd'] = (int)$m[2];
+
+    if (!empty($context['entities']) && is_array($context['entities'])) $entities = array_merge($context['entities'], $entities);
 
     $journey = null;
     if (in_array('property', $active, true) && in_array('home', $active, true)) $journey = ['id'=>'buy_and_build','label'=>'Property to home project','steps'=>['Property shortlist and affordability','Locality and due-diligence checklist','Architect and floor-plan planning','Construction budget and BOQ','Materials, interiors and solar planning']];
@@ -204,6 +210,7 @@ function jp_intent_analyze(string $query, array $context = []): array {
         'journey'=>$journey,
         'recommended_tools'=>$recommendedTools,
         'clarifying_question'=>$question,
+        'contextual_follow_up'=>$isFollowUp && !empty($context['categories']) && !array_filter($scores),
         'coverage'=>['status'=>'not_checked','message'=>'Provider coverage is not yet connected to this search. No provider availability is implied.'],
         'privacy'=>['raw_query_stored'=>false,'contact_details_requested'=>false,'analytics'=>'Aggregated intent signals only']
     ];
