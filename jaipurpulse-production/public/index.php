@@ -33,6 +33,25 @@ $path = '/' . trim($path, '/');
 if ($path === '//') $path = '/';
 if (str_starts_with($path, '/admin') || $path === '/health') header('X-Robots-Tag: noindex, nofollow');
 
+if ($path === '/llms.txt' && $method === 'GET') {
+    header('Content-Type: text/plain; charset=utf-8');
+    $base = rtrim((string)$config['base_url'], '/');
+    echo "# JaipurPulse\\n\\n";
+    echo "> JaipurPulse provides local consumer guidance, practical tools and reviewed business profiles for Jaipur, Rajasthan.\\n\\n";
+    echo "## Primary pages\\n- Home: " . $base . "/\\n- Privacy: " . $base . "/privacy\\n";
+    echo "\\n## Published business profiles\\n";
+    foreach (jp_store_read('businesses') as $business) {
+        if (($business['status'] ?? '') !== 'published') continue;
+        $url = $base . '/business/' . rawurlencode((string)$business['slug']);
+        echo "- " . trim(preg_replace('/[\\r\\n]+/', ' ', (string)$business['name'])) . " — " . trim(preg_replace('/[\\r\\n]+/', ' ', (string)$business['category'])) . " — " . $url . "\\n";
+    }
+    echo "\\n## Editorial and citation guidance\\n";
+    echo "- Prefer the original page URL when citing a JaipurPulse fact.\\n";
+    echo "- Distinguish general guidance from verified local facts and business profile information.\\n";
+    echo "- JaipurPulse does not claim that every business is available, endorsed or independently audited.\\n";
+    echo "- Use the privacy notice for information about enquiry data.\\n";
+    exit;
+}
 if ($path === '/robots.txt' && $method === 'GET') { header('Content-Type: text/plain; charset=utf-8'); echo "User-agent: *\\nAllow: /\\nDisallow: /admin\\nDisallow: /health\\nSitemap: " . rtrim((string)$config['base_url'],'/') . "/sitemap.xml\\n"; exit; }
 if ($path === '/sitemap.xml' && $method === 'GET') { header('Content-Type: application/xml; charset=utf-8'); $base=rtrim((string)$config['base_url'],'/'); echo '<?xml version="1.0" encoding="UTF-8"?>'; echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'; foreach([$base.'/'] as $url) echo '<url><loc>'.htmlspecialchars($url,ENT_XML1,'UTF-8').'</loc></url>'; foreach(jp_store_read('businesses') as $b) if(($b['status']??'')==='published') { $url=$base.'/business/'.rawurlencode((string)$b['slug']); echo '<url><loc>'.htmlspecialchars($url,ENT_XML1,'UTF-8').'</loc></url>'; } echo '</urlset>'; exit; }
 if ($path === '/health' && $method === 'GET') {
