@@ -106,6 +106,28 @@ function jp_slug(string $value): string {
     $value = preg_replace('/[^a-z0-9]+/', '-', $value) ?? '';
     return trim($value, '-');
 }
+function jp_capture_attribution(array $input): array {
+    $clean = static function(string $key, int $limit) use ($input): string {
+        $value = trim((string)($input[$key] ?? ''));
+        $value = preg_replace('/[\\x00-\\x1F\\x7F]/u', '', $value) ?? '';
+        return substr($value, 0, $limit);
+    };
+    $source = $clean('utm_source', 100);
+    $referrer = strtolower($clean('referrer_host', 180));
+    if ($referrer !== '' && !preg_match('/^[a-z0-9.-]+$/', $referrer)) $referrer = '';
+    $landing = $clean('landing_path', 180);
+    if ($landing !== '' && (!str_starts_with($landing, '/') || str_contains($landing, '?') || str_contains($landing, '#'))) $landing = '';
+    return [
+        'source' => $source !== '' ? $source : 'direct',
+        'medium' => $clean('utm_medium', 100),
+        'campaign' => $clean('utm_campaign', 120),
+        'term' => $clean('utm_term', 120),
+        'content' => $clean('utm_content', 120),
+        'landing_path' => $landing,
+        'referrer_host' => $referrer,
+    ];
+}
+
 function jp_safe_csv(string $value): string {
     $value = str_replace(["\r", "\n"], ' ', $value);
     return preg_match('/^[=+\-@\t]/', $value) ? "'" . $value : $value;
