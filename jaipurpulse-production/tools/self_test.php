@@ -7,6 +7,7 @@ $config=['app_name'=>'JaipurPulse Test','base_url'=>'https://example.test','app_
 file_put_contents($root.'/config.php',"<?php\nreturn ".var_export($config,true).";\n");
 putenv('JP_PRIVATE_PATH='.$root);
 require_once dirname(__DIR__).'/private/core.php';
+require_once dirname(__DIR__).'/private/intent.php';
 $checks=[];
 try{
  $id=jp_store_mutate('leads',function(array &$rows):string{$record=['id'=>'test-1','status'=>'new'];array_unshift($rows,$record);return $record['id'];});
@@ -18,6 +19,18 @@ try{
  $attr=jp_capture_attribution(['utm_source'=>'newsletter','utm_medium'=>'email','utm_campaign'=>'winter','landing_path'=>'/business/jaipur-studio','referrer_host'=>'example.com']);
  $checks['campaign_attribution']=$attr['source']==='newsletter'&&$attr['medium']==='email'&&$attr['landing_path']==='/business/jaipur-studio'&&$attr['referrer_host']==='example.com';
  $checks['rate_limit']=jp_rate_limit('self_test',1,60)&&!jp_rate_limit('self_test',1,60);
+
+ $analysis=jp_intent_analyze('I want to build a 4 bedroom house in Mansarovar for 80 lakh within six months');
+ $checks['multi_intent_home_build']=$analysis['primary_category']==='home' && in_array('property',array_column($analysis['categories'],'id'),true);
+ $checks['intent_entity_extraction']=($analysis['entities']['bedrooms']??0)===4 && ($analysis['context']['locality']??'')==='Mansarovar' && ($analysis['context']['budget']??'')==='₹80 lakh';
+ $checks['intent_readiness_and_timeline']=$analysis['readiness']==='planning' && ($analysis['context']['timeline']??'')==='3–6 months';
+ $eventAnalysis=jp_intent_analyze('Compare a wedding venue and catering for 300 guests');
+ $checks['cross_category_journey']=($eventAnalysis['journey']['id']??'')==='event_planning' && ($eventAnalysis['entities']['guest_count']??0)===300;
+ $research=jp_intent_analyze('I am just researching yoga classes near me');
+ $checks['research_and_clarification']=$research['readiness']==='researching' && $research['clarifying_question']!==null;
+ jp_intent_record($analysis);
+ $savedEvent=jp_store_read('intent_events')[0]??[];
+ $checks['privacy_minimised_intent_capture']=isset($savedEvent['primary_category'])&&!isset($savedEvent['query'])&&!isset($savedEvent['phone'])&&!isset($savedEvent['session_id']);
  $checks['private_path_outside_public']=is_dir(jp_private_path().'/data');
  foreach($checks as $name=>$ok)printf("%s: %s\n",$name,$ok?'PASS':'FAIL');
  if(in_array(false,$checks,true))exit(1);
