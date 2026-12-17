@@ -18,6 +18,12 @@ See [CONTENT-INTELLIGENCE-FACTORY.md](CONTENT-INTELLIGENCE-FACTORY.md) for the p
 
 This is deliberately not an auto-blogger. V1 does not call paid LLM or keyword APIs, scrape search-engine result pages, invent demand metrics, or auto-publish AI copy. Search-provider metrics are imported with provenance; first-party behaviour is measured separately. Each locality page requires verified facts and unique consumer utility.
 
+## AEO, local GEO and LLM discoverability
+
+The application now emits baseline title/description/canonical and Open Graph metadata, a WebSite JSON-LD block, keeps admin routes out of indexing, and serves a generated /llms.txt orientation file. The full page-by-page requirements, schema mapping, verified-locality rules, editorial trust controls and measurement plan are documented in [AEO-GEO-LLM-STANDARD.md](AEO-GEO-LLM-STANDARD.md).
+
+No implementation can guarantee citations by every LLM. Citation readiness depends on crawl access, original and verifiable information, accurate entity data, editorial quality and each platform's independent retrieval/citation policies. Per-page schema, verified local entity data, content publishing, expanded sitemap and AI citation audits remain to be implemented.
+
 ## Requirements
 
 PHP 8.1 or newer with JSON, fileinfo (optional), sessions and standard filesystem functions. Apache with mod_rewrite and AllowOverride enabled. HTTPS is required in production.
