@@ -63,6 +63,12 @@ function jp_intent_catalog(): array {
             'services' => ['influencer campaign','ugc','reels','photography','videography','content production','social media management'],
             'tools' => ['creator_rate_estimator','campaign_planner','usage_rights_calculator','media_kit']
         ],
+        'local_life' => [
+            'label' => 'Everyday Local & City Needs',
+            'terms' => ['pet','pets','pet grooming','pet boarding','pet sitter','dog trainer','veterinary','vet clinic','maid','house help','domestic help','cook for home','housekeeping','cleaning service','deep cleaning','laundry','dry cleaning','pest control','ac repair','air conditioner repair','appliance repair','fridge repair','washing machine repair','water purifier service','ro service','car repair','car service','bike repair','mechanic','packers and movers','courier','travel agent','tour package','hotel booking','grocery','kirana','boutique','mobile repair','laptop repair','stationery','tailor','shoe repair','plumber','electrician','carpenter','road problem','pothole','garbage collection','street light','water supply','public park','civic issue'],
+            'services' => ['pet services','home help','cleaning','laundry','repairs','automotive','travel','local retail','civic issue'],
+            'tools' => ['local_service_finder','locality_guide']
+        ],
     ];
 }
 
