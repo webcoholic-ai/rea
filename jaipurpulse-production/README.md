@@ -1,0 +1,67 @@
+# JaipurPulse production application
+
+PHP 8.1+, vanilla HTML/CSS/JavaScript and JSON file storage. Designed for a single-founder operation on Hostinger shared hosting. No framework, SQL server, paid API or third-party tracking is required.
+
+## What is included
+
+- Consumer-first JaipurPulse home page, service discovery and free calculators.
+- Consumer enquiry capture with explicit consent, honeypot and IP-fingerprint rate limiting.
+- Anonymous CityPulse poll capture.
+- Business profile intake and published business microsites at `/business/{slug}`.
+- Private admin login, dashboard, lead pipeline, manual lead assignment, business management and CSV export.
+- CSRF protection, password hashing, session expiry, security headers, locked atomic JSON writes and audit trail.
+- JSON data files are stored outside the public document root.
+
+## Requirements
+
+PHP 8.1 or newer with JSON, fileinfo (optional), sessions and standard filesystem functions. Apache with mod_rewrite and AllowOverride enabled. HTTPS is required in production.
+
+## Hostinger deployment
+
+Recommended layout:
+
+```
+/home/ACCOUNT/domains/DOMAIN/
+  private/                 # Upload jaipurpulse-production/private here
+    config.php
+    core.php
+    data/
+  public_html/             # Upload contents of jaipurpulse-production/public here
+    index.php
+    .htaccess
+    assets/
+```
+
+1. Point the domain's document root to `public_html`.
+2. Upload the contents of `public/` into `public_html/`.
+3. Upload the `private/` directory as a sibling of `public_html`, not inside it. Keep `.htaccess` in that directory.
+4. Copy `private/config.example.php` to `private/config.php`. Set `base_url`, generate a unique 64-character hex `app_key`, set `secure_cookies=true`, and configure the notification addresses. Never commit `config.php`.
+5. Ensure PHP can write to `private/data/`. Set directory permissions to 700 and files to 600 where the hosting plan permits.
+6. Confirm the private directory cannot be opened over HTTP. Because it is outside `public_html`, it should not be routable.
+7. From the application directory, run `php tools/create_admin.php your-email@example.com` using Hostinger Terminal/SSH. Store the generated password in a password manager.
+8. Visit `https://DOMAIN/health` to check runtime readiness, then sign in at `/admin/login`.
+9. Enable automatic off-site backups in Hostinger. Test a restore before importing real customer data.
+
+If Hostinger places the private directory elsewhere, set environment variable `JP_PRIVATE_PATH` to its absolute path in the hosting PHP environment. Do not put private JSON files under `public_html`.
+
+## Operations
+
+- Review new leads daily in Admin → Leads.
+- Change lead status and record the next action. Use the assignment field for manual vendor distribution; do not forward a lead until the customer has agreed to be contacted by the selected provider.
+- Add and verify businesses before publishing their microsites.
+- Export CSV only when required; protect exported files as personal data and delete local copies when no longer needed.
+- Retain customer details only as long as needed. The config default is 365 days; implement and verify a deletion routine before launch if you need automatic retention enforcement.
+- Review audit entries and backups periodically.
+- Configure email notifications only after validating the host's mail delivery and SPF/DKIM/DMARC.
+
+## Important production gates
+
+This code is a deployable application baseline, not proof of a completed live production deployment. Before collecting real leads: configure the domain and HTTPS, set secrets, create an admin, test permissions and restore, review the privacy notice/consent wording with counsel for your operating jurisdiction, verify email delivery if enabled, and run the acceptance checklist. Do not send lead data to a vendor without purpose-specific customer consent.
+
+## Storage model
+
+JSON stores: `leads.json`, `businesses.json`, `admins.json`, `polls.json`, `audit.json`, and `rate_limits.json`. Mutations use an exclusive lock and atomic rename. This is suitable for a low-volume founder-operated launch; it is not a horizontally scalable database. If concurrent traffic or record volume grows, migrate to a managed database with backups and migrations before performance or integrity becomes a problem.
+
+## Privacy and security
+
+The app stores only the details needed to respond to an enquiry. IP addresses are not stored; a keyed HMAC fingerprint is used for basic rate limiting. No analytics or advertising pixels are installed. The privacy notice is a launch template and must be completed with the actual controller identity, contact, retention and grievance details before public launch.
