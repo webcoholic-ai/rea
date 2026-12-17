@@ -138,7 +138,8 @@ function jp_intent_analyze(string $query, array $context = []): array {
     if ($locality === null && !empty($context['locality'])) $locality = (string)$context['locality'];
 
     $budget = jp_intent_extract_budget($text);
-    if ($budget['amount_inr'] === null && !empty($context['budget'])) $budget = $context['budget'];
+    $budgetLabel = $budget['label'];
+    if ($budget['amount_inr'] === null && !empty($context['budget'])) $budgetLabel = (string)$context['budget'];
     $timeline = null;
     if (preg_match('/\b(tomorrow|today|this week|within 7 days|urgent|asap)\b/i', $text)) $timeline = 'Within 7 days';
     elseif (preg_match('/\b(within 30 days|this month|next month|within a month)\b/i', $text)) $timeline = 'Within 30 days';
@@ -199,7 +200,7 @@ function jp_intent_analyze(string $query, array $context = []): array {
         'readiness'=>$readiness,
         'confidence'=>round($confidence,2),
         'entities'=>$entities,
-        'context'=>['locality'=>$locality,'budget'=>$budget['label'] ?? null,'timeline'=>$timeline],
+        'context'=>['locality'=>$locality,'budget'=>$budgetLabel,'timeline'=>$timeline],
         'journey'=>$journey,
         'recommended_tools'=>$recommendedTools,
         'clarifying_question'=>$question,
