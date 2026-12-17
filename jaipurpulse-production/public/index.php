@@ -1,0 +1,153 @@
+<?php
+declare(strict_types=1);
+
+$private = getenv('JP_PRIVATE_PATH') ?: dirname(__DIR__) . '/private';
+require_once rtrim($private, DIRECTORY_SEPARATOR) . '/core.php';
+require_once rtrim($private, DIRECTORY_SEPARATOR) . '/views.php';
+
+try { $config = jp_config(); }
+catch (Throwable $e) { http_response_code(503); header('Content-Type: text/plain; charset=utf-8'); error_log('JaipurPulse configuration error: ' . $e->getMessage()); exit('JaipurPulse is not configured. Please try again later.'); }
+
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_name((string)($config['session_name'] ?? 'jaipurpulse_session'));
+    session_set_cookie_params([
+        'lifetime'=>0, 'path'=>'/', 'secure'=>(bool)($config['secure_cookies'] ?? true),
+        'httponly'=>true, 'samesite'=>'Lax'
+    ]);
+    session_start();
+}
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header('X-Frame-Options: DENY');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
+header('Cache-Control: no-store');
+
+$method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+$path = parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/';
+$path = '/' . trim($path, '/');
+if ($path === '//') $path = '/';
+
+if ($path === '/health' && $method === 'GET') {
+    try {
+        jp_data_path('health_check');
+        $ok = is_writable(jp_private_path()) && is_writable(jp_private_path() . '/data');
+        http_response_code($ok ? 200 : 503);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['status'=>$ok?'ok':'degraded','php'=>PHP_VERSION,'storage_writable'=>$ok], JSON_UNESCAPED_SLASHES);
+    } catch (Throwable $e) { http_response_code(503); header('Content-Type: application/json; charset=utf-8'); echo '{"status":"degraded"}'; }
+    exit;
+}
+if ($path === '/' && $method === 'GET') { jp_home(); exit; }
+if ($path === '/privacy' && $method === 'GET') { jp_privacy_page(); exit; }
+
+if ($path === '/lead' && $method === 'POST') {
+    jp_verify_csrf();
+    if (!empty($_POST['website_url'])) jp_redirect('/?submitted=1#lead');
+    if (!jp_rate_limit('consumer_lead', 5, 900)) { jp_flash('error','Too many submissions. Please wait and try again.'); jp_redirect('/#lead'); }
+    $name = trim((string)($_POST['name'] ?? ''));
+    $phone = preg_replace('/[^0-9+]/', '', (string)($_POST['phone'] ?? '')) ?? '';
+    $category = trim((string)($_POST['category'] ?? ''));
+    $location = trim((string)($_POST['location'] ?? ''));
+    $budget = trim((string)($_POST['budget'] ?? 'Not decided'));
+    $timeline = trim((string)($_POST['timeline'] ?? 'Flexible'));
+    $details = trim((string)($_POST['details'] ?? ''));
+    if (empty($_POST['consent']) || mb_strlen($name)>80 || mb_strlen($category)>80 || mb_strlen($location)>100 || mb_strlen($details)>1500 || !preg_match('/^\+?[0-9]{10,13}$/', $phone) || $category==='' || $location==='') {
+        jp_flash('error','Please check the required fields and mobile number, then submit again.'); jp_redirect('/#lead');
+    }
+    $allowedBudget=['Not decided','Under ₹50,000','₹50,000 – ₹2 lakh','₹2 – ₹5 lakh','₹5 – ₹10 lakh','₹10 – ₹25 lakh','Above ₹25 lakh'];
+    if (!in_array($budget,$allowedBudget,true)) $budget='Not decided';
+    $lead=['id'=>bin2hex(random_bytes(12)),'name'=>$name,'phone'=>$phone,'category'=>$category,'location'=>$location,'budget'=>$budget,'timeline'=>$timeline,'details'=>$details,'email'=>'','consent_at'=>date(DATE_ATOM),'status'=>'new','assigned_business_id'=>'','admin_note'=>'','created_at'=>date(DATE_ATOM),'updated_at'=>date(DATE_ATOM)];
+    jp_store_mutate('leads',function(array &$rows) use($lead):void { array_unshift($rows,$lead); });
+    jp_audit('lead_created',$lead['id'],['category'=>$category]);
+    jp_send_notification('New JaipurPulse enquiry','A new consumer enquiry is ready for review. Reference: '.$lead['id'].' | Category: '.$category);
+    jp_flash('success','Thank you. Your enquiry has been received and will be reviewed. Reference: '.substr($lead['id'],0,8));
+    jp_redirect('/#lead');
+}
+if ($path === '/business-interest' && $method === 'POST') {
+    jp_verify_csrf();
+    if (!empty($_POST['website_url'])) jp_redirect('/#business-form');
+    if (!jp_rate_limit('business_interest', 4, 3600)) { jp_flash('error','Please wait before submitting another request.'); jp_redirect('/#business-form'); }
+    $name=trim((string)($_POST['name']??''));$type=trim((string)($_POST['type']??''));$service=trim((string)($_POST['service']??''));$location=trim((string)($_POST['location']??''));$contact=trim((string)($_POST['contact_name']??''));$phone=preg_replace('/[^0-9+]/','',(string)($_POST['phone']??''))??'';$email=trim((string)($_POST['email']??''));$website=trim((string)($_POST['website']??''));
+    if(empty($_POST['consent'])||$name===''||$type===''||$service===''||$location===''||$contact===''||!preg_match('/^\+?[0-9]{10,13}$/',$phone)||($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))||($website!==''&&(!filter_var($website,FILTER_VALIDATE_URL)||!in_array(strtolower((string)parse_url($website,PHP_URL_SCHEME)),['http','https'],true)))) {
+        jp_flash('error','Please check the business details and contact number.');jp_redirect('/#business-form');
+    }
+    $record=['id'=>bin2hex(random_bytes(12)),'name'=>$name,'type'=>$type,'category'=>$service,'location'=>$location,'contact_name'=>$contact,'phone'=>$phone,'email'=>$email,'website'=>$website,'description'=>'','slug'=>'','status'=>'pending','created_at'=>date(DATE_ATOM),'updated_at'=>date(DATE_ATOM)];
+    jp_store_mutate('business_intake',function(array &$rows)use($record):void{array_unshift($rows,$record);});
+    jp_audit('business_interest_received',$record['id'],['type'=>$type]);
+    jp_send_notification('New JaipurPulse business profile request','A business profile request is ready for review. Reference: '.$record['id']);
+    jp_flash('success','Thanks. Your business profile request is in the review queue.');
+    jp_redirect('/#business-form');
+}
+if ($path === '/poll' && $method === 'POST') {
+    jp_verify_csrf();
+    if (!jp_rate_limit('city_poll',3,86400)) { jp_flash('success','Thank you. Your response has been recorded.'); jp_redirect('/#citypulse'); }
+    $answer=trim((string)($_POST['answer']??''));
+    $allowed=['Better parks and public spaces','Reliable home services','More activities for children','Local shops and experiences'];
+    if(in_array($answer,$allowed,true)) {
+        jp_store_mutate('polls',function(array &$rows)use($answer):void{$rows[]=['answer'=>$answer,'created_at'=>date(DATE_ATOM)];});
+    }
+    jp_flash('success','Thank you for sharing your view.');
+    jp_redirect('/#citypulse');
+}
+
+if ($path === '/admin/login' && $method === 'GET') { jp_admin_login(jp_flash('error') ?? ''); exit; }
+if ($path === '/admin/login' && $method === 'POST') {
+    jp_verify_csrf();
+    if (!jp_rate_limit('admin_login',5,900)) { jp_admin_login('Too many attempts. Wait 15 minutes and try again.'); exit; }
+    $email=strtolower(trim((string)($_POST['email']??'')));$password=(string)($_POST['password']??'');
+    $admins=jp_store_read('admins');$valid=null;
+    foreach($admins as $admin) if(($admin['email']??'')===$email&&!empty($admin['active'])&&password_verify($password,(string)$admin['password_hash'])){$valid=$admin;break;}
+    if(!$valid){jp_audit('admin_login_failed',substr(hash('sha256',$email),0,12));jp_admin_login('Email or password is incorrect.');exit;}
+    session_regenerate_id(true);$_SESSION['admin_id']=$valid['id'];$_SESSION['admin_email']=$valid['email'];$_SESSION['admin_expires']=time()+((int)($config['admin_session_minutes']??60)*60);unset($_SESSION['csrf']);jp_csrf_token();jp_audit('admin_login',$valid['id']);jp_redirect('/admin');
+}
+if (str_starts_with($path,'/admin')) {
+    if ($path === '/admin/logout' && $method === 'POST') { jp_require_admin();jp_verify_csrf();jp_audit('admin_logout',(string)$_SESSION['admin_id']);$_SESSION=[];session_regenerate_id(true);jp_redirect('/'); }
+    jp_require_admin();
+    if ($path === '/admin' && $method === 'GET') { jp_admin_dashboard(); exit; }
+    if ($path === '/admin/leads' && $method === 'GET') { jp_admin_leads(); exit; }
+    if ($path === '/admin/lead' && $method === 'GET') {
+        $id=(string)($_GET['id']??'');$lead=null;foreach(jp_store_read('leads') as $item)if(($item['id']??'')===$id){$lead=$item;break;}
+        if(!$lead){http_response_code(404);jp_admin_page('Not found','<div class="panel">Enquiry not found.</div>');exit;}jp_admin_lead_detail($lead);exit;
+    }
+    if ($path === '/admin/lead-update' && $method === 'POST') {
+        jp_verify_csrf();$id=(string)($_POST['id']??'');$status=(string)($_POST['status']??'new');$assignment=(string)($_POST['assigned_business_id']??'');$note=trim((string)($_POST['admin_note']??''));$allowed=['new','contacted','qualified','won','lost'];
+        if(!in_array($status,$allowed,true)||mb_strlen($note)>1000){jp_flash('error','Invalid update.');jp_redirect('/admin/leads');}
+        if($assignment!==''){$found=false;foreach(jp_store_read('businesses') as $b)if(($b['id']??'')===$assignment&&($b['status']??'')==='published')$found=true;if(!$found){jp_flash('error','Select a published business or leave the assignment blank.');jp_redirect('/admin/lead?id='.rawurlencode($id));}}
+        $updated=jp_store_mutate('leads',function(array &$rows)use($id,$status,$assignment,$note):bool{foreach($rows as &$lead)if(($lead['id']??'')===$id){$lead['status']=$status;$lead['assigned_business_id']=$assignment;$lead['admin_note']=$note;$lead['updated_at']=date(DATE_ATOM);return true;}return false;});
+        if($updated)jp_audit('lead_updated',$id,['status'=>$status,'assigned'=>($assignment!=='')]);jp_flash($updated?'success':'error',$updated?'Enquiry updated.':'Enquiry not found.');jp_redirect('/admin/lead?id='.rawurlencode($id));
+    }
+    if ($path === '/admin/lead-delete' && $method === 'POST') {
+        jp_verify_csrf();$id=(string)($_POST['id']??'');$deleted=jp_store_mutate('leads',function(array &$rows)use($id):bool{$before=count($rows);$rows=array_values(array_filter($rows,fn($x)=>($x['id']??'')!==$id));return count($rows)<$before;});
+        if($deleted)jp_audit('lead_deleted',$id);jp_flash($deleted?'success':'error',$deleted?'Enquiry deleted.':'Enquiry not found.');jp_redirect('/admin/leads');
+    }
+    if ($path === '/admin/businesses' && $method === 'GET') { jp_admin_businesses(); exit; }
+    if ($path === '/admin/business-save' && $method === 'POST') {
+        jp_verify_csrf();$name=trim((string)($_POST['name']??''));$category=trim((string)($_POST['category']??''));$location=trim((string)($_POST['location']??''));$phone=preg_replace('/[^0-9+]/','',(string)($_POST['phone']??''))??'';$website=trim((string)($_POST['website']??''));$description=trim((string)($_POST['description']??''));$slug=jp_slug((string)($_POST['slug']??''));if($slug==='')$slug=jp_slug($name);$status=(string)($_POST['status']??'draft');
+        if($name===''||$category===''||$location===''||$description===''||!preg_match('/^\+?[0-9]{10,13}$/',$phone)||mb_strlen($description)>1200||!in_array($status,['draft','published'],true)||($website!==''&&(!filter_var($website,FILTER_VALIDATE_URL)||!in_array(strtolower((string)parse_url($website,PHP_URL_SCHEME)),['http','https'],true)))){jp_flash('error','Check required business details.');jp_redirect('/admin/businesses');}
+        $business=['id'=>bin2hex(random_bytes(12)),'name'=>$name,'slug'=>$slug,'category'=>$category,'location'=>$location,'phone'=>$phone,'website'=>$website,'description'=>$description,'status'=>$status,'created_at'=>date(DATE_ATOM),'updated_at'=>date(DATE_ATOM)];
+        $saved=jp_store_mutate('businesses',function(array &$rows)use($business):bool{foreach($rows as $b)if(($b['slug']??'')===$business['slug'])return false;array_unshift($rows,$business);return true;});
+        if($saved)jp_audit('business_created',$business['id'],['status'=>$status]);jp_flash($saved?'success':'error',$saved?'Business profile saved.':'That public URL is already in use.');jp_redirect('/admin/businesses');
+    }
+    if ($path === '/admin/export' && $method === 'GET') {
+        $rows=jp_store_read('leads');header('Content-Type: text/csv; charset=utf-8');header('Content-Disposition: attachment; filename="jaipurpulse-leads-'.date('Ymd').'.csv"');$out=fopen('php://output','w');fputcsv($out,['Reference','Created','Name','Phone','Category','Location','Budget','Timeline','Status','Assigned business','Internal note','Consent at']);
+        $businesses=[];foreach(jp_store_read('businesses') as $b)$businesses[$b['id']]=$b['name'];
+        foreach($rows as $l)fputcsv($out,array_map('jp_safe_csv',[(string)$l['id'],(string)$l['created_at'],(string)$l['name'],(string)$l['phone'],(string)$l['category'],(string)$l['location'],(string)$l['budget'],(string)$l['timeline'],(string)$l['status'],(string)($businesses[$l['assigned_business_id']??'']??''),(string)($l['admin_note']??''),(string)$l['consent_at']]));
+        fclose($out);jp_audit('leads_exported',(string)count($rows));exit;
+    }
+    if ($path === '/admin/audit' && $method === 'GET') { jp_admin_audit(); exit; }
+    if ($path === '/admin/password' && $method === 'GET') {
+        ob_start(); ?><div class="panel"><h2>Rotate your password</h2><form method="post" action="/admin/password" class="single-form"><input type="hidden" name="_csrf" value="<?php echo jp_h(jp_csrf_token()); ?>"><label>Current password<input type="password" name="current" required autocomplete="current-password"></label><label>New password<input type="password" name="new" required minlength="14" autocomplete="new-password"></label><label>Confirm new password<input type="password" name="confirm" required minlength="14" autocomplete="new-password"></label><button class="button dark" type="submit">Update password</button></form></div><?php jp_admin_page('Change password',ob_get_clean());exit;
+    }
+    if ($path === '/admin/password' && $method === 'POST') {
+        jp_verify_csrf();$current=(string)($_POST['current']??'');$new=(string)($_POST['new']??'');$confirm=(string)($_POST['confirm']??'');$id=(string)$_SESSION['admin_id'];$changed=jp_store_mutate('admins',function(array &$rows)use($id,$current,$new,$confirm):bool{foreach($rows as &$a)if(($a['id']??'')===$id&&password_verify($current,(string)$a['password_hash'])&&strlen($new)>=14&&hash_equals($new,$confirm)){$a['password_hash']=password_hash($new,PASSWORD_DEFAULT);$a['updated_at']=date(DATE_ATOM);return true;}return false;});
+        if($changed)jp_audit('admin_password_changed',$id);jp_flash($changed?'success':'error',$changed?'Password updated.':'Password update failed. Check the current password and ensure the new password has at least 14 characters.');jp_redirect('/admin/password');
+    }
+    http_response_code(404);jp_admin_page('Not found','<div class="panel">This admin page does not exist.</div>');exit;
+}
+
+if (preg_match('#^/business/([a-z0-9-]+)$#',$path,$match) && $method==='GET') {
+    foreach(jp_store_read('businesses') as $business)if(($business['slug']??'')===$match[1]&&($business['status']??'')==='published'){jp_business_page($business);exit;}
+}
+http_response_code(404);
+jp_layout('Page not found','<main class="section"><div class="eyebrow">404 · NOT FOUND</div><h1>This page is not here.</h1><p>The link may have changed or the profile is not published.</p><a class="button dark" href="/">Return to JaipurPulse →</a></main>');
