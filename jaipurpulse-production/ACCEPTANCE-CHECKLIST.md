@@ -22,6 +22,7 @@
 - [ ] Submit a request from a business microsite; verify explicit named-provider sharing consent is recorded.
 - [ ] Submit test campaign UTM tags; verify source, medium, campaign, landing path and referrer hostname are recorded without storing the full referrer URL.
 - [ ] Confirm no provider receives lead data automatically.
+- [ ] Confirm an enquiry cannot be marked introduced unless permission for that specific provider is recorded.
 - [ ] Update lead status, add internal note, assign a published business and export CSV.
 - [ ] Confirm CSV formula-injection values are escaped.
 - [ ] Sign out, expire session and verify admin routes require authentication.
