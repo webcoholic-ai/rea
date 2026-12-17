@@ -7,10 +7,16 @@ PHP 8.1+, vanilla HTML/CSS/JavaScript and JSON file storage. Designed for a sing
 - Consumer-first JaipurPulse home page, service discovery and free calculators.
 - Consumer enquiry capture with explicit consent, honeypot and IP-fingerprint rate limiting.
 - Anonymous CityPulse poll capture with public aggregate results.
-- Business profile intake and published business microsites at `/business/{slug}`.
+- Business profile intake and published business microsites at /business/{slug}.
 - Private admin login, dashboard, lead pipeline, manual lead assignment, business management and CSV export.
 - CSRF protection, password hashing, session expiry, security headers, locked atomic JSON writes and audit trail.
 - JSON data files are stored outside the public document root.
+
+## Search intelligence and content factory blueprint
+
+See [CONTENT-INTELLIGENCE-FACTORY.md](CONTENT-INTELLIGENCE-FACTORY.md) for the product and implementation specification. It defines a founder-operated workflow to collect first-party search behaviour, import Search Console/Trends CSV exports, normalize and cluster query intent at locality/category level, score opportunities transparently, create editorial briefs, review and publish useful content, and attribute enquiries to content pages.
+
+This is deliberately not an auto-blogger. V1 does not call paid LLM or keyword APIs, scrape search-engine result pages, invent demand metrics, or auto-publish AI copy. Search-provider metrics are imported with provenance; first-party behaviour is measured separately. Each locality page requires verified facts and unique consumer utility.
 
 ## Requirements
 
@@ -33,17 +39,17 @@ Recommended layout:
     assets/
 ```
 
-1. Point the domain's document root to `public_html`.
-2. Upload the contents of `public/` into `public_html/`.
-3. Upload the `private/` directory as a sibling of `public_html`, not inside it. Keep `.htaccess` in that directory.
-4. Copy `private/config.example.php` to `private/config.php`. Set `base_url`, generate a unique 64-character hex `app_key`, set `secure_cookies=true`, and configure the notification addresses. Never commit `config.php`.
-5. Ensure PHP can write to `private/data/`. Set directory permissions to 700 and files to 600 where the hosting plan permits.
-6. Confirm the private directory cannot be opened over HTTP. Because it is outside `public_html`, it should not be routable.
-7. Upload the `tools/` directory as a sibling of `public_html` and `private/`. It contains CLI-only setup and retention scripts; do not place it under the public document root. From the domain root, run `php tools/create_admin.php your-email@example.com` using Hostinger Terminal/SSH. Store the generated password in a password manager. Add a monthly Hostinger cron to run `php /home/ACCOUNT/domains/DOMAIN/tools/retention_cleanup.php`.
-8. Visit `https://DOMAIN/health` to check runtime readiness, then sign in at `/admin/login`.
+1. Point the domain's document root to public_html.
+2. Upload the contents of public/ into public_html/.
+3. Upload the private/ directory as a sibling of public_html, not inside it. Keep .htaccess in that directory.
+4. Copy private/config.example.php to private/config.php. Set base_url, generate a unique 64-character hex app_key, set secure_cookies=true, and configure the notification addresses. Never commit config.php.
+5. Ensure PHP can write to private/data/. Set directory permissions to 700 and files to 600 where the hosting plan permits.
+6. Confirm the private directory cannot be opened over HTTP. Because it is outside public_html, it should not be routable.
+7. Upload the tools/ directory as a sibling of public_html and private/. It contains CLI-only setup and retention scripts; do not place it under the public document root. From the domain root, run php tools/create_admin.php your-email@example.com using Hostinger Terminal/SSH. Store the generated password in a password manager. Add a monthly Hostinger cron to run php /home/ACCOUNT/domains/DOMAIN/tools/retention_cleanup.php.
+8. Visit https://DOMAIN/health to check runtime readiness, then sign in at /admin/login.
 9. Enable automatic off-site backups in Hostinger. Test a restore before importing real customer data.
 
-If Hostinger places the private directory elsewhere, set environment variable `JP_PRIVATE_PATH` to its absolute path in the hosting PHP environment. Do not put private JSON files under `public_html`.
+If Hostinger places the private directory elsewhere, set environment variable JP_PRIVATE_PATH to its absolute path in the hosting PHP environment. Do not put private JSON files under public_html.
 
 ## Operations
 
@@ -51,7 +57,7 @@ If Hostinger places the private directory elsewhere, set environment variable `J
 - Change lead status and record the next action. Use the assignment field for manual vendor distribution; do not forward a lead until the customer has agreed to be contacted by the selected provider.
 - Add and verify businesses before publishing their microsites.
 - Export CSV only when required; protect exported files as personal data and delete local copies when no longer needed.
-- Run `php tools/retention_cleanup.php` monthly (or from a monthly cron) to delete leads and business requests older than the configured retention period, polls older than 90 days and expired rate-limit buckets.
+- Run php tools/retention_cleanup.php monthly (or from a monthly cron) to delete leads and business requests older than the configured retention period, polls older than 90 days and expired rate-limit buckets.
 - Review audit entries and backups periodically.
 - Configure email notifications only after validating the host's mail delivery and SPF/DKIM/DMARC.
 
@@ -59,9 +65,11 @@ If Hostinger places the private directory elsewhere, set environment variable `J
 
 This code is a deployable application baseline, not proof of a completed live production deployment. Before collecting real leads: configure the domain and HTTPS, set secrets, create an admin, test permissions and restore, review the privacy notice/consent wording with counsel for your operating jurisdiction, verify email delivery if enabled, and run the acceptance checklist. Do not send lead data to a vendor without purpose-specific customer consent.
 
+The content factory document is a blueprint; its admin screens, import pipeline, clustering engine and publishing workflow are not yet implemented in the PHP application. They must be built and validated before claiming the content factory is live.
+
 ## Storage model
 
-JSON stores: `leads.json`, `businesses.json`, `admins.json`, `polls.json`, `audit.json`, and `rate_limits.json`. Mutations use an exclusive lock and atomic rename. This is suitable for a low-volume founder-operated launch; it is not a horizontally scalable database. If concurrent traffic or record volume grows, migrate to a managed database with backups and migrations before performance or integrity becomes a problem.
+JSON stores: leads.json, businesses.json, admins.json, polls.json, audit.json, and rate_limits.json. Mutations use an exclusive lock and atomic rename. This is suitable for a low-volume founder-operated launch; it is not a horizontally scalable database. If concurrent traffic or record volume grows, migrate to a managed database with backups and migrations before performance or integrity becomes a problem.
 
 ## Privacy and security
 
