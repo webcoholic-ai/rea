@@ -7,7 +7,6 @@ function jp_layout(string $title, string $content, string $description = '', str
     $desc = jp_h($description ?: 'Local guidance, free tools and business growth resources.');
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
     echo '<title>' . jp_h($title) . ' · ' . $brand . '</title><meta name="description" content="' . $desc . '"><meta name="theme-color" content="#f7f7f3">';
-    if ($canonical !== '') echo '<link rel="canonical" href="' . jp_h($canonical) . '">';
     $base = rtrim((string)($app['base_url'] ?? ''), '/');
     $canonicalUrl = $canonical !== '' ? $canonical : ($base !== '' ? $base . (parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/') : '');
     $pageTitle = $title . ' · ' . (string)$app['app_name'];
