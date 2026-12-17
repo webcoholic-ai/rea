@@ -168,3 +168,85 @@ Phase 4: saved projects, evidence-based locality recommendations, optional AI cl
 
 ## 11. Implementation boundary
 This is the product and engineering blueprint, not a claim that these tools, dashboards, analytics stores, matching workflows or subscriptions are already live. The current app has a small calculator set, generic consumer lead capture, manual vendor management and JSON storage. Implement in testable increments and update the README and acceptance checklist as functionality ships.
+
+
+## 12. Worldwide audience, Jaipur vendor network
+
+The supply side is deliberately Jaipur-first; the demand side is not limited to Jaipur residents. A visitor may be an NRI, someone planning a wedding in Jaipur, a family buying or renovating a Jaipur property, a company sourcing local services, a person relocating, or a local resident. Do not imply every visitor is physically in Jaipur.
+
+Every journey should distinguish:
+- User's current country/city (optional and only when useful).
+- Where the service or transaction is required (Jaipur locality).
+- Whether the user is planning remotely or locally present.
+- Whether decision-maker, payer and on-site contact are different people.
+
+Build remote-planning workflows for property, interiors, weddings/events, construction, education and business services. Support time-zone-aware callback preferences later. The initial service promise remains Jaipur provider coverage; expand geography only after supply and verification operations are repeatable.
+
+## 13. Validation layer: why users return instead of relying on social media
+
+Instagram and other social channels are useful discovery surfaces, but a portfolio post is not independent proof of capability. JaipurPulse should become the structured validation layer users consult before shortlisting, paying an advance or signing a contract.
+
+### A vendor trust record should separate claims from evidence
+- Business identity: legal/trade name, operating address and contact channel; verification status and date.
+- Service capability: categories, subcategories, scope boundaries, serviceable localities and capacity.
+- Work evidence: dated project examples, scope, location at an appropriately coarse level, before/after media with owner permission, and whether work was independently checked.
+- Credentials: applicable registrations, licences, insurance or certifications, issuer, identifier where safe, expiry and verification method. Request only what is relevant to that trade.
+- Customer evidence: permissioned references, completed-work confirmations, structured feedback and complaint resolution. Label self-submitted testimonials versus independently confirmed references.
+- Commercial clarity: scope inclusions/exclusions, quote validity, payment milestones, warranty/after-sales terms and cancellation conditions where supplied.
+- Responsiveness: measured response time and appointment/quote follow-through, with sample size and time window.
+- Platform record: last-reviewed date, what was checked, by whom and what remains unverified.
+
+### Trust labels must be precise
+Use distinct statuses such as identity checked, contact confirmed, credential checked, project evidence submitted, reference confirmed and platform reviewed. Each status must state exactly what was checked and when. Never use a vague "100% verified" badge. A checked identity is not a guarantee of workmanship, solvency, safety or future performance.
+
+### Consumer validation journey
+1. Enter a provider name, social handle, website, phone or service requirement.
+2. Resolve business identity carefully; show possible duplicates rather than merging uncertain records.
+3. Review evidence, service fit, limitations, recent activity and unresolved questions.
+4. Compare providers against the user's own criteria, not a paid ranking.
+5. Generate a due-diligence checklist and questions to ask.
+6. Request an introduction only when ready, with named-provider consent.
+7. Optionally report the outcome or flag evidence for review.
+
+### Validation product and monetisation
+- Free public validation summary for core facts and trust status, to build consumer habit and search visibility.
+- Paid vendor evidence-management workspace: collect/update credentials, project evidence, references, service coverage and response metrics.
+- Paid conversion tools: quote templates, enquiry pipeline, follow-up and monthly performance.
+- Paid qualified introductions and disclosed success fees under written terms.
+- Optional independent site/document checks only through clearly described processes and competent third parties; never sell a verification label that has not been earned.
+
+Do not sell favourable reviews, ratings, verification outcomes or ranking position. Vendors may pay for workflow and evidence management, not for a better trust score. Sponsorship must be separately labelled and must not alter validation findings.
+
+### Validation safeguards
+Obtain permission for customer references, project photos and personal data. Redact sensitive documents and publish only necessary fields. Provide a correction/dispute process, evidence expiry/re-review dates and an appeal path. Clearly distinguish allegations, unresolved complaints and substantiated findings; do not publish unreviewed accusations. Obtain legal review of defamation, consumer-protection, privacy and sector-specific verification obligations before launch.
+
+## 14. Six-month commercial target: ₹10–20 lakh monthly revenue
+
+This is an aggressive operating target, not a forecast or guarantee. Define whether the goal is gross billed revenue, net revenue after credits/refunds, or collected cash. Track all three. Do not call one-time success fees recurring MRR.
+
+### Illustrative monthly revenue mixes (not pricing commitments)
+
+| Revenue stream | Base target mix | Stretch target mix |
+|---|---:|---:|
+| Vendor intelligence subscriptions | 60 vendors × ₹5,000 = ₹3.0L | 100 vendors × ₹5,000 = ₹5.0L |
+| Accepted, consented qualified opportunities | 150 × ₹2,000 = ₹3.0L | 250 × ₹2,000 = ₹5.0L |
+| Growth/marketing operations retainers | 6 × ₹50,000 = ₹3.0L | 10 × ₹50,000 = ₹5.0L |
+| Contracted success fees on verified vendor-reported collections | 10 × ₹30,000 = ₹3.0L | 10 × ₹50,000 = ₹5.0L |
+| **Illustrative monthly total** | **₹12.0L** | **₹20.0L** |
+
+These are arithmetic scenarios only. Actual prices, lead acceptance, vendor capacity, conversion rates, project values, collections and legal/tax treatment must be validated. Do not count a lead fee and success fee on the same transaction unless the vendor agreement explicitly permits it and customer/vendor value is clear. Define credits for duplicate, unreachable, non-consented or out-of-scope opportunities. Count success fees only on collected eligible revenue, not verbal promises or unsigned quotations.
+
+### Six-month execution gates
+
+- **Month 1 — prove pain and willingness to pay:** Interview 30–40 Jaipur vendors across 4–5 high-value verticals. Audit their existing lead funnel and marketing spend. Recruit 10 design partners. Build vendor baseline calculators and the validation-record prototype. Secure at least 5 paid pilots before expanding the feature set.
+- **Month 2 — prove consumer utility:** Launch the first 5 category journeys and structured briefs. Publish a small, high-quality set of evidence-backed validation pages. Target 20–30 paying vendors/design partners cumulatively and review every introduction manually.
+- **Month 3 — prove lead economics:** Track acceptance, response, consultation, quote and won outcomes by category. Introduce transparent qualified-opportunity pricing only where vendors confirm value. Target 30–40 paying vendors and first repeat purchases.
+- **Month 4 — build repeatability:** Add vendor evidence workspace, monthly ROI reports, quote follow-up and category/locality demand pulse. Target 40–60 paying vendors, documented case studies and repeatable onboarding.
+- **Month 5 — scale the best verticals:** Expand categories with proven consumer demand, vendor response and contribution margin. Target 60–80 paying vendors; stop or pause verticals with poor fulfilment or weak economics.
+- **Month 6 — target ₹10–20L monthly collected/billed revenue:** Aim for the base-case mix first; treat the stretch mix as upside. Require positive contribution margin by vertical, auditable consent, repeat vendor retention and enough operator capacity before increasing lead volume.
+
+### Weekly commercial dashboard
+Track vendor pipeline, paid conversion, active paying vendors, average revenue per vendor, subscription retention, accepted opportunity volume, credit/refund rate, response SLA, consultation rate, quote rate, win rate, collected success fees, gross/net/collected revenue, fulfilment cost and founder hours per outcome. A growing top-line with poor fulfilment or negative contribution margin is not success.
+
+### Focus rule
+Support a broad taxonomy and let users search all relevant categories, but do not deeply onboard every vertical simultaneously. Start with 4–5 anchor verticals where project value, intent clarity, vendor availability and outcome verification are strongest. Expand when a vertical has repeatable demand, fulfilment, contribution margin and a trustworthy evidence process.
