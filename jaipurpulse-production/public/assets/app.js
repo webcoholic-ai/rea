@@ -1,5 +1,8 @@
 (() => {
   const $ = (s) => document.querySelector(s);
+  const params = new URLSearchParams(window.location.search);
+  const attribution = {utm_source:params.get('utm_source')||'',utm_medium:params.get('utm_medium')||'',utm_campaign:params.get('utm_campaign')||'',utm_term:params.get('utm_term')||'',utm_content:params.get('utm_content')||'',landing_path:window.location.pathname,referrer_host:(()=>{try{return document.referrer?new URL(document.referrer).hostname:'';}catch{return '';}})()};
+  document.querySelectorAll('form[action="/lead"],form[action="/business-interest"]').forEach(form=>Object.entries(attribution).forEach(([key,value])=>{const input=document.createElement('input');input.type='hidden';input.name=key;input.value=String(value).slice(0,180);form.append(input);}));
   const formatINR = (n) => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number.isFinite(n)?n:0);
   const tabs = document.querySelectorAll('.tool-tab');
   const fields = $('#calc-fields');
