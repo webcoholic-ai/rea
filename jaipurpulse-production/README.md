@@ -50,7 +50,7 @@ If Hostinger places the private directory elsewhere, set environment variable `J
 - Change lead status and record the next action. Use the assignment field for manual vendor distribution; do not forward a lead until the customer has agreed to be contacted by the selected provider.
 - Add and verify businesses before publishing their microsites.
 - Export CSV only when required; protect exported files as personal data and delete local copies when no longer needed.
-- Retain customer details only as long as needed. The config default is 365 days; implement and verify a deletion routine before launch if you need automatic retention enforcement.
+- Run `php tools/retention_cleanup.php` monthly (or from a monthly cron) to delete leads and business requests older than the configured retention period, polls older than 90 days and expired rate-limit buckets.
 - Review audit entries and backups periodically.
 - Configure email notifications only after validating the host's mail delivery and SPF/DKIM/DMARC.
 
