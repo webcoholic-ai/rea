@@ -21,7 +21,8 @@ function jp_layout(string $title, string $content, string $description = '', str
     ];
     echo '<meta property="og:type" content="website"><meta property="og:site_name" content="' . jp_h((string)$app['app_name']) . '"><meta property="og:title" content="' . jp_h($pageTitle) . '"><meta property="og:description" content="' . $desc . '">';
     if ($canonicalUrl !== '') echo '<meta property="og:url" content="' . jp_h($canonicalUrl) . '"><meta name="twitter:card" content="summary"><link rel="canonical" href="' . jp_h($canonicalUrl) . '">';
-    echo '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">';
+    $isPrivatePage = str_starts_with((string)($_SERVER['REQUEST_URI'] ?? '/'), '/admin');
+    echo '<meta name="robots" content="' . ($isPrivatePage ? 'noindex,nofollow' : 'index,follow') . ',max-image-preview:large,max-snippet:-1,max-video-preview:-1">';
     echo '<script type="application/ld+json">' . json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) . '</script>';
     echo '<link rel="stylesheet" href="/assets/app.css"><script src="/assets/app.js" defer></script></head><body>';
     echo '<header class="topbar"><a class="brand" href="/"><span class="brand-mark">J</span><span>jaipur<span>pulse</span></span></a><nav><a href="/#explore">Explore</a><a href="/#tools">Tools</a><a href="/#citypulse">CityPulse</a><a href="/#business">For business</a></nav><a class="button small dark" href="/#lead">Find a provider <span>→</span></a></header>';
