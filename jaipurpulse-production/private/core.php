@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+function jp_length(string $value): int { return function_exists('mb_strlen') ? mb_strlen($value, 'UTF-8') : strlen($value); }
+
 function jp_config(): array {
     static $config = null;
     if ($config !== null) return $config;
