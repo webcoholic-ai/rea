@@ -90,6 +90,8 @@ if ($path === '/intent-search' && $method === 'POST') {
     $analysis = jp_intent_analyze($query, $context);
     $nextContext = $analysis['context'] ?? [];
     $nextContext['categories'] = array_values(array_column($analysis['categories'] ?? [], 'id'));
+    $nextContext['intent_type'] = $analysis['intent_type'] ?? null;
+    $nextContext['readiness'] = $analysis['readiness'] ?? null;
     if (!empty($analysis['entities'])) $nextContext['entities'] = $analysis['entities'];
     $_SESSION['jp_intent_context'] = array_filter($nextContext, static fn($value): bool => $value !== null && $value !== '');
     jp_intent_record($analysis);
