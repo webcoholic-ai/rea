@@ -67,8 +67,8 @@ function jp_intel_import_proposals(string $raw): array {
     $p=json_decode($raw,true,64,JSON_THROW_ON_ERROR);
     if(!is_array($p)||(int)($p['schema_version']??0)!==1||!is_array($p['proposals']??null))throw new InvalidArgumentException('Expected schema_version 1 and proposals array.');
     if(count($p['proposals'])<1||count($p['proposals'])>25)throw new InvalidArgumentException('Import between 1 and 25 proposals.');
-    $ids=[];foreach($p['proposals'] as $candidate){if(!is_array($candidate))throw new InvalidArgumentException('Each proposal must be an object.');
-        $clean=jp_intel_validate_proposal($candidate);$id=bin2hex(random_bytes(12));
+    $validated=[];foreach($p['proposals'] as $candidate){if(!is_array($candidate))throw new InvalidArgumentException('Each proposal must be an object.');$validated[]=jp_intel_validate_proposal($candidate);}
+    $ids=[];foreach($validated as $clean){$id=bin2hex(random_bytes(12));
         $row=$clean+['id'=>$id,'status'=>'pending','source'=>'manual_model_import','imported_at'=>date(DATE_ATOM),'reviewed_at'=>null,'reviewed_by'=>null];
         jp_store_mutate('intelligence_proposals',static function(array &$rows)use($row):void{array_unshift($rows,$row);});$ids[]=$id;}
     jp_audit('intelligence_proposals_imported',(string)count($ids),['proposal_ids'=>$ids]);return $ids;
