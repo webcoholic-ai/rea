@@ -8,6 +8,7 @@ file_put_contents($root.'/config.php',"<?php\nreturn ".var_export($config,true).
 putenv('JP_PRIVATE_PATH='.$root);
 require_once dirname(__DIR__).'/private/core.php';
 require_once dirname(__DIR__).'/private/intent.php';
+require_once dirname(__DIR__).'/private/intelligence.php';
 $checks=[];
 try{
  $id=jp_store_mutate('leads',function(array &$rows):string{$record=['id'=>'test-1','status'=>'new'];array_unshift($rows,$record);return $record['id'];});
