@@ -1,34 +1,24 @@
-# JaipurPulse prototype
+# JaipurPulse implementation
 
-This is a standalone product prototype added under `website/public/jaipurpulse/`.
-It is intentionally separate from REA's own product and documentation website.
+The original static product concept lives at `website/public/jaipurpulse/` as a visual prototype. The standalone PHP application is now the primary implementation.
 
-## Preview
+## Production application
 
-From the repository root, follow the website setup in [website/README.md](README.md), then run:
+See [jaipurpulse-production/README.md](../jaipurpulse-production/README.md) for architecture and Hostinger deployment. The application is intentionally separate from REA's own reverse-engineering product and website.
 
-```sh
-python3 scripts/website.py serve
-```
+### Included product workflows
+- Consumer discovery, free planning calculators and CityPulse polling with aggregate public results.
+- Consumer enquiries stored privately with consent, rate limiting and campaign attribution.
+- Founder-only lead pipeline with status, notes, CSV export and demand signals by category, neighbourhood and acquisition source.
+- Manual provider assignment; no automatic lead broadcast.
+- Business profile intake, founder review, draft conversion, editing and microsite publication.
+- Named-provider introduction consent and explicit business-owner permission before public phone or website display.
 
-Open `http://127.0.0.1:4173/jaipurpulse/`.
+### Deployment boundary
+The application code and setup instructions are in the repository. It has not been deployed to a live domain. Hostinger account access, DNS, HTTPS, private storage setup, admin creation, backup/restore validation and the completed privacy notice are still required before accepting real customer data.
 
-## Product scope
-
-- Consumer discovery, tools and local guidance.
-- CityPulse community poll concept.
-- Business microsite registration interest form.
-- Business growth services: marketing cost assessment, funnels, SEO/AI discoverability and agency/IT partner discovery.
-- Initial interactive estimates run entirely in the browser.
-
-## Explicit prototype limitations
-
-- The page is marked `noindex,nofollow` while it is hosted under the REA website.
-- Forms do not transmit or persist submissions.
-- There is no PHP backend, database, authentication, private admin dashboard, vendor verification or live lead distribution yet.
-- Calculator figures are illustrative and must be validated before being presented as quotes or financial recommendations.
-- External photography uses remote image URLs; replace with licensed, owned or otherwise approved assets before production.
-
-## Production next step
-
-Deploy the JaipurPulse public site on its own domain/hosting target. Add a small PHP backend and SQLite/MySQL database for consented consumer enquiries, business profile requests, source attribution and the founder-operated lead dashboard. Keep lead review and vendor sharing manual. Do not add vendor self-service CRM or automated matching in the first release.
+### Repository structure
+- `jaipurpulse-production/public/`: public web root to deploy into Hostinger `public_html`.
+- `jaipurpulse-production/private/`: private PHP code, configuration template and JSON storage location; deploy outside `public_html`.
+- `jaipurpulse-production/tools/`: CLI-only admin setup, retention cleanup and self-test scripts; keep outside `public_html`.
+- `jaipurpulse-production/ACCEPTANCE-CHECKLIST.md`: launch verification checklist.
