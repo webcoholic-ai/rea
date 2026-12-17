@@ -59,6 +59,13 @@ if ($path === '/lead' && $method === 'POST') {
     $budget = trim((string)($_POST['budget'] ?? 'Not decided'));
     $timeline = trim((string)($_POST['timeline'] ?? 'Flexible'));
     $details = trim((string)($_POST['details'] ?? ''));
+    $requestedBusinessId = trim((string)($_POST['requested_business_id'] ?? ''));
+    $requestedBusiness = null;
+    if ($requestedBusinessId !== '') {
+        foreach (jp_store_read('businesses') as $candidate) {
+            if (($candidate['id'] ?? '') === $requestedBusinessId && ($candidate['status'] ?? '') === 'published') { $requestedBusiness = $candidate; break; }
+        }
+    }
     if (empty($_POST['consent']) || ($requestedBusinessId!==''&&(!$requestedBusiness||empty($_POST['share_with_business']))) || jp_length($name)>80 || jp_length($category)>80 || jp_length($location)>100 || jp_length($details)>1500 || !preg_match('/^\+?[0-9]{10,13}$/', $phone) || $category==='' || $location==='') {
         jp_flash('error','Please check the required fields and mobile number, then submit again.'); jp_redirect('/#lead');
     }
