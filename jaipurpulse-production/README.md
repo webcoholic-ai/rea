@@ -24,6 +24,17 @@ See [CONTENT-INTELLIGENCE-FACTORY.md](CONTENT-INTELLIGENCE-FACTORY.md) for the p
 
 This is deliberately not an auto-blogger. V1 does not call paid LLM or keyword APIs, scrape search-engine result pages, invent demand metrics, or auto-publish AI copy. Search-provider metrics are imported with provenance; first-party behaviour is measured separately. Each locality page requires verified facts and unique consumer utility.
 
+## Contextual intent search (implemented v1)
+
+The homepage search now posts natural-language queries to `POST /intent-search`. The PHP intent engine extracts primary and secondary categories across the nine launch verticals plus an Everyday Local catch-all, classifies the request (informational, planning, comparative, problem-solving, transactional or exploratory), detects supported Jaipur localities, budget bands, timelines and common project entities, and returns relevant utilities or connected project journeys. Short follow-up searches can inherit category and constraint context from the current PHP session.
+
+The consumer UI renders the interpreted intent, context, suggested next steps and one clarification where needed. It does not return fictional providers or imply that provider availability has been checked. The existing lead form remains a legacy route; the homepage's primary journey is now search and free decision support.
+
+Intent analytics are visible to the founder at `/admin/intents`. The event store records structured intent labels, coarse locality, budget band, readiness and journey signals for up to 90 days. It does not store raw search text, contact details, exact addresses or IP addresses. Search requests are protected by same-origin session CSRF validation and rate limiting.
+
+**V1 limitation:** this is a deterministic taxonomy-and-rules parser, not an LLM-backed semantic model. It is a measurable baseline with multi-category detection, session context and clarification. It will not understand every phrasing or every possible local need. Unknown queries are retained as unmapped demand signals rather than being forced into a supported category. An LLM adapter, voice input, richer synonym/phrase coverage, evaluation dataset and more calculators remain future work. No paid AI API is called.
+
+
 ## AEO, local GEO and LLM discoverability
 
 The application now emits baseline title/description/canonical and Open Graph metadata, a WebSite JSON-LD block, keeps admin routes out of indexing, and serves a generated /llms.txt orientation file. The full page-by-page requirements, schema mapping, verified-locality rules, editorial trust controls and measurement plan are documented in [AEO-GEO-LLM-STANDARD.md](AEO-GEO-LLM-STANDARD.md).
