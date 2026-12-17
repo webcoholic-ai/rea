@@ -8,6 +8,22 @@ function jp_layout(string $title, string $content, string $description = '', str
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
     echo '<title>' . jp_h($title) . ' · ' . $brand . '</title><meta name="description" content="' . $desc . '"><meta name="theme-color" content="#f7f7f3">';
     if ($canonical !== '') echo '<link rel="canonical" href="' . jp_h($canonical) . '">';
+    $base = rtrim((string)($app['base_url'] ?? ''), '/');
+    $canonicalUrl = $canonical !== '' ? $canonical : ($base !== '' ? $base . (parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/') : '');
+    $pageTitle = $title . ' · ' . (string)$app['app_name'];
+    $schema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebSite',
+        'name' => (string)$app['app_name'],
+        'url' => $base !== '' ? $base . '/' : '',
+        'inLanguage' => 'en-IN',
+        'areaServed' => ['@type' => 'City', 'name' => 'Jaipur', 'containedInPlace' => ['@type' => 'State', 'name' => 'Rajasthan']],
+        'publisher' => ['@type' => 'Organization', 'name' => (string)$app['app_name'], 'url' => $base !== '' ? $base . '/' : '']
+    ];
+    echo '<meta property="og:type" content="website"><meta property="og:site_name" content="' . jp_h((string)$app['app_name']) . '"><meta property="og:title" content="' . jp_h($pageTitle) . '"><meta property="og:description" content="' . $desc . '">';
+    if ($canonicalUrl !== '') echo '<meta property="og:url" content="' . jp_h($canonicalUrl) . '"><meta name="twitter:card" content="summary"><link rel="canonical" href="' . jp_h($canonicalUrl) . '">';
+    echo '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">';
+    echo '<script type="application/ld+json">' . json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) . '</script>';
     echo '<link rel="stylesheet" href="/assets/app.css"><script src="/assets/app.js" defer></script></head><body>';
     echo '<header class="topbar"><a class="brand" href="/"><span class="brand-mark">J</span><span>jaipur<span>pulse</span></span></a><nav><a href="/#explore">Explore</a><a href="/#tools">Tools</a><a href="/#citypulse">CityPulse</a><a href="/#business">For business</a></nav><a class="button small dark" href="/#lead">Find a provider <span>→</span></a></header>';
     echo $content;
