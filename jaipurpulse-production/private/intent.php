@@ -17,7 +17,7 @@ function jp_intent_catalog(): array {
         ],
         'home' => [
             'label' => 'Home & Construction',
-            'terms' => ['construction','build a house','building a house','builder','contractor','civil work','renovation','renovate','interior','interiors','interior designer','modular kitchen','kitchen','wardrobe','furniture','tiles','marble','granite','paint','plumbing','electrician','solar','solar panel','solar system','lift','elevator','waterproofing','architect','floor plan','home automation','cctv','home improvement'],
+            'terms' => ['construction','build','house construction','build a house','building a house','builder','contractor','civil work','renovation','renovate','interior','interiors','interior designer','modular kitchen','kitchen','wardrobe','furniture','tiles','marble','granite','paint','plumbing','electrician','solar','solar panel','solar system','lift','elevator','waterproofing','architect','floor plan','home automation','cctv','home improvement'],
             'services' => ['construction','architecture','interior design','modular kitchen','renovation','solar','lift','flooring','painting','waterproofing','furniture'],
             'tools' => ['construction_budget','interior_budget','solar_savings','material_estimator','quote_comparison']
         ],
