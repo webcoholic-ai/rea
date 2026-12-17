@@ -59,6 +59,7 @@ if ($path === '/lead' && $method === 'POST') {
     $budget = trim((string)($_POST['budget'] ?? 'Not decided'));
     $timeline = trim((string)($_POST['timeline'] ?? 'Flexible'));
     $details = trim((string)($_POST['details'] ?? ''));
+    $attribution = jp_capture_attribution($_POST);
     $requestedBusinessId = trim((string)($_POST['requested_business_id'] ?? ''));
     $requestedBusiness = null;
     if ($requestedBusinessId !== '') {
@@ -71,7 +72,7 @@ if ($path === '/lead' && $method === 'POST') {
     }
     $allowedBudget=['Not decided','Under ₹50,000','₹50,000 – ₹2 lakh','₹2 – ₹5 lakh','₹5 – ₹10 lakh','₹10 – ₹25 lakh','Above ₹25 lakh'];
     if (!in_array($budget,$allowedBudget,true)) $budget='Not decided';
-    $lead=['id'=>bin2hex(random_bytes(12)),'name'=>$name,'phone'=>$phone,'category'=>$category,'location'=>$location,'budget'=>$budget,'timeline'=>$timeline,'details'=>$details,'email'=>'','consent_at'=>date(DATE_ATOM),'status'=>'new','assigned_business_id'=>'','requested_business_id'=>$requestedBusinessId,'share_consent_at'=>($requestedBusinessId!==''?date(DATE_ATOM):''),'admin_note'=>'','created_at'=>date(DATE_ATOM),'updated_at'=>date(DATE_ATOM)];
+    $lead=['id'=>bin2hex(random_bytes(12)),'name'=>$name,'phone'=>$phone,'category'=>$category,'location'=>$location,'budget'=>$budget,'timeline'=>$timeline,'details'=>$details,'email'=>'','consent_at'=>date(DATE_ATOM),'status'=>'new','assigned_business_id'=>'','attribution'=>$attribution,'requested_business_id'=>$requestedBusinessId,'share_consent_at'=>($requestedBusinessId!==''?date(DATE_ATOM):''),'admin_note'=>'','created_at'=>date(DATE_ATOM),'updated_at'=>date(DATE_ATOM)];
     jp_store_mutate('leads',function(array &$rows) use($lead):void { array_unshift($rows,$lead); });
     jp_audit('lead_created',$lead['id'],['category'=>$category]);
     jp_send_notification('New JaipurPulse enquiry','A new consumer enquiry is ready for review. Reference: '.$lead['id'].' | Category: '.$category);
@@ -86,7 +87,7 @@ if ($path === '/business-interest' && $method === 'POST') {
     if(empty($_POST['consent'])||$name===''||$type===''||$service===''||$location===''||$contact===''||!preg_match('/^\+?[0-9]{10,13}$/',$phone)||($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))||($contactEmail!==''&&!filter_var($contactEmail,FILTER_VALIDATE_EMAIL))||($website!==''&&(!filter_var($website,FILTER_VALIDATE_URL)||!in_array(strtolower((string)parse_url($website,PHP_URL_SCHEME)),['http','https'],true)))) {
         jp_flash('error','Please check the business details and contact number.');jp_redirect('/#business-form');
     }
-    $record=['id'=>bin2hex(random_bytes(12)),'name'=>$name,'type'=>$type,'category'=>$service,'location'=>$location,'contact_name'=>$contact,'phone'=>$phone,'email'=>$email,'website'=>$website,'description'=>'','slug'=>'','status'=>'pending','created_at'=>date(DATE_ATOM),'updated_at'=>date(DATE_ATOM)];
+    $record=['id'=>bin2hex(random_bytes(12)),'attribution'=>jp_capture_attribution($_POST),'name'=>$name,'type'=>$type,'category'=>$service,'location'=>$location,'contact_name'=>$contact,'phone'=>$phone,'email'=>$email,'website'=>$website,'description'=>'','slug'=>'','status'=>'pending','created_at'=>date(DATE_ATOM),'updated_at'=>date(DATE_ATOM)];
     jp_store_mutate('business_intake',function(array &$rows)use($record):void{array_unshift($rows,$record);});
     jp_audit('business_interest_received',$record['id'],['type'=>$type]);
     jp_send_notification('New JaipurPulse business profile request','A business profile request is ready for review. Reference: '.$record['id']);
@@ -168,9 +169,9 @@ if (str_starts_with($path,'/admin')) {
         if($saved)jp_audit('business_created',$business['id'],['status'=>$status]);jp_flash($saved?'success':'error',$saved?'Business profile saved.':'That public URL is already in use.');jp_redirect('/admin/businesses');
     }
     if ($path === '/admin/export' && $method === 'GET') {
-        $rows=jp_store_read('leads');header('Content-Type: text/csv; charset=utf-8');header('Content-Disposition: attachment; filename="jaipurpulse-leads-'.date('Ymd').'.csv"');$out=fopen('php://output','w');fputcsv($out,['Reference','Created','Name','Phone','Category','Location','Budget','Timeline','Status','Assigned business','Internal note','Consent at']);
+        $rows=jp_store_read('leads');header('Content-Type: text/csv; charset=utf-8');header('Content-Disposition: attachment; filename="jaipurpulse-leads-'.date('Ymd').'.csv"');$out=fopen('php://output','w');fputcsv($out,['Reference','Created','Name','Phone','Category','Location','Budget','Timeline','Status','Assigned business','UTM source','UTM medium','UTM campaign','Landing path','Referrer host','Internal note','Consent at']);
         $businesses=[];foreach(jp_store_read('businesses') as $b)$businesses[$b['id']]=$b['name'];
-        foreach($rows as $l)fputcsv($out,array_map('jp_safe_csv',[(string)$l['id'],(string)$l['created_at'],(string)$l['name'],(string)$l['phone'],(string)$l['category'],(string)$l['location'],(string)$l['budget'],(string)$l['timeline'],(string)$l['status'],(string)($businesses[$l['assigned_business_id']??'']??''),(string)($l['admin_note']??''),(string)$l['consent_at']]));
+        foreach($rows as $l)fputcsv($out,array_map('jp_safe_csv',[(string)$l['id'],(string)$l['created_at'],(string)$l['name'],(string)$l['phone'],(string)$l['category'],(string)$l['location'],(string)$l['budget'],(string)$l['timeline'],(string)$l['status'],(string)($businesses[$l['assigned_business_id']??'']??''),(string)($l['attribution']['source']??''),(string)($l['attribution']['medium']??''),(string)($l['attribution']['campaign']??''),(string)($l['attribution']['landing_path']??''),(string)($l['attribution']['referrer_host']??''),(string)($l['admin_note']??''),(string)$l['consent_at']]));
         fclose($out);jp_audit('leads_exported',(string)count($rows));exit;
     }
     if ($path === '/admin/audit' && $method === 'GET') { jp_admin_audit(); exit; }
