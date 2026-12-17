@@ -97,3 +97,14 @@ JSON stores: leads.json, businesses.json, admins.json, polls.json, audit.json, a
 ## Privacy and security
 
 The app stores only the details needed to respond to an enquiry. IP addresses are not stored; a keyed HMAC fingerprint is used for basic rate limiting. No analytics or advertising pixels are installed. The privacy notice is a launch template and must be completed with the actual controller identity, contact, retention and grievance details before public launch.
+
+
+## Founder Intelligence Console (manual AI workflow)
+
+The founder-only console is available at /admin/intelligence. It exports a JSON AI handoff pack and CSV demand summary from aggregated first-party signals: intent events cover 30 days and community polls cover 90 days. Raw search text and consumer lead/contact records are excluded. Breakdown groups with fewer than three observations are suppressed.
+
+Use the handoff pack with consumer Gemini or ChatGPT. Paste schema-version-1 JSON proposals into the console. The importer limits payload size and proposal count, validates against an allowlist and stores each item as pending. It never evaluates code, accepts arbitrary paths or changes PHP source.
+
+Supported proposal types are taxonomy_synonyms, research_note and product_opportunity. Approving taxonomy synonyms appends validated terms to the private intelligence_taxonomy.json library and records a version snapshot in intelligence_versions.json. This library is not silently injected into the live deterministic parser; use it as reviewed input for a later parser release. Research notes and opportunities remain as approved proposals. Imports and review decisions are written to the admin audit log.
+
+Never upload identifiable consumer or vendor data to consumer AI tools.

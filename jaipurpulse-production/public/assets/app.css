@@ -75,3 +75,13 @@
   .mobile-bottom-nav a span{font-size:19px;line-height:1.1;color:var(--green)}
   .coverage-card{padding:22px}
 }
+
+
+/* Founder intelligence console */
+.proposal-card{border:1px solid var(--line,#deded6);border-radius:14px;padding:20px;margin:16px 0;background:#fff}
+.proposal-card h3{margin:8px 0;font-size:1.1rem}
+.proposal-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.proposal-actions form{margin:0}
+.proposal-card .panel-head{align-items:flex-start}
+.admin-content textarea[name="proposal_json"]{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86rem;line-height:1.5}
+@media(max-width:700px){.proposal-card{padding:15px}.proposal-actions form,.proposal-actions button{width:100%}}

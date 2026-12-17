@@ -5,6 +5,7 @@ $private = getenv('JP_PRIVATE_PATH') ?: dirname(__DIR__) . '/private';
 require_once rtrim($private, DIRECTORY_SEPARATOR) . '/core.php';
 require_once rtrim($private, DIRECTORY_SEPARATOR) . '/intent.php';
 require_once rtrim($private, DIRECTORY_SEPARATOR) . '/views.php';
+require_once rtrim($private, DIRECTORY_SEPARATOR) . '/intelligence.php';
 
 try { $config = jp_config(); }
 catch (Throwable $e) { http_response_code(503); header('Content-Type: text/plain; charset=utf-8'); error_log('JaipurPulse configuration error: ' . $e->getMessage()); exit('JaipurPulse is not configured. Please try again later.'); }
@@ -175,6 +176,25 @@ if (str_starts_with($path,'/admin')) {
     if ($path === '/admin' && $method === 'GET') { jp_admin_dashboard(); exit; }
     if ($path === '/admin/leads' && $method === 'GET') { jp_admin_leads(); exit; }
     if ($path === '/admin/intents' && $method === 'GET') { jp_admin_intents(); exit; }
+    if ($path === '/admin/intelligence' && $method === 'GET') { jp_admin_intelligence_console(); exit; }
+    if ($path === '/admin/intelligence-export' && $method === 'GET') {
+        $pack=jp_intel_export_pack(); header('Content-Type: application/json; charset=utf-8');
+        header('Content-Disposition: attachment; filename="jaipurpulse-ai-handoff-'.date('Ymd').'.json"');
+        header('X-Content-Type-Options: nosniff');
+        echo json_encode($pack,JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR); exit;
+    }
+    if ($path === '/admin/intelligence-export.csv' && $method === 'GET') jp_intel_csv(jp_intel_export_pack());
+    if ($path === '/admin/intelligence-import' && $method === 'POST') {
+        jp_verify_csrf();
+        if (!jp_rate_limit('intelligence_import',10,3600)) { jp_flash('error','Import limit reached. Try again later.'); jp_redirect('/admin/intelligence'); }
+        try { $ids=jp_intel_import_proposals((string)($_POST['proposal_json']??'')); jp_flash('success',count($ids).' proposal(s) validated and added to review queue.'); }
+        catch(Throwable $error) { jp_flash('error','Import rejected: '.$error->getMessage()); }
+        jp_redirect('/admin/intelligence');
+    }
+    if ($path === '/admin/intelligence-review' && $method === 'POST') {
+        jp_verify_csrf(); $ok=jp_intel_review_proposal((string)($_POST['id']??''),(string)($_POST['decision']??''));
+        jp_flash($ok?'success':'error',$ok?'Proposal decision saved.':'Proposal could not be reviewed.'); jp_redirect('/admin/intelligence');
+    }
     if ($path === '/admin/lead' && $method === 'GET') {
         $id=(string)($_GET['id']??'');$lead=null;foreach(jp_store_read('leads') as $item)if(($item['id']??'')===$id){$lead=$item;break;}
         if(!$lead){http_response_code(404);jp_admin_page('Not found','<div class="panel">Enquiry not found.</div>');exit;}jp_admin_lead_detail($lead);exit;

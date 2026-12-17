@@ -34,6 +34,20 @@ try{
  jp_intent_record($analysis);
  $savedEvent=jp_store_read('intent_events')[0]??[];
  $checks['privacy_minimised_intent_capture']=isset($savedEvent['primary_category'])&&!isset($savedEvent['query'])&&!isset($savedEvent['phone'])&&!isset($savedEvent['session_id']);
+
+ $pack=jp_intel_export_pack();
+ $checks['intelligence_export_aggregated']=isset($pack['schema_version'],$pack['demand'],$pack['taxonomy'])&&!isset($pack['raw_queries'])&&!isset($pack['leads']);
+ $proposal=['type'=>'taxonomy_synonyms','title'=>'Hinglish home terms','rationale'=>'Common local phrasing for evaluation.','evidence'=>'Manual research note.','confidence'=>'medium','changes'=>['category_id'=>'home','language'=>'hinglish','synonyms'=>['ghar banwana','makan construction']]];
+ $validated=jp_intel_validate_proposal($proposal);
+ $checks['intelligence_allowlist']=$validated['changes']['category_id']==='home'&&count($validated['changes']['synonyms'])===2;
+ $bad=$proposal;$bad['changes']['category_id']='../../leads';
+ try{jp_intel_validate_proposal($bad);$checks['intelligence_rejects_unknown_category']=false;}catch(InvalidArgumentException $e){$checks['intelligence_rejects_unknown_category']=true;}
+ $ids=jp_intel_import_proposals(json_encode(['schema_version'=>1,'proposals'=>[$proposal]],JSON_THROW_ON_ERROR));
+ $checks['intelligence_import_queue']=count($ids)===1&&count(jp_store_read('intelligence_proposals'))===1;
+ $approved=jp_intel_review_proposal($ids[0],'approved');$library=jp_store_read('intelligence_taxonomy');
+ $checks['intelligence_approval_versioned']=$approved&&in_array('ghar banwana',$library['home']['hinglish']??[],true)&&count(jp_store_read('intelligence_versions'))===1;
+ $checks['intelligence_status_saved']=(jp_store_read('intelligence_proposals')[0]['status']??'')==='approved';
+
  $checks['private_path_outside_public']=is_dir(jp_private_path().'/data');
  foreach($checks as $name=>$ok)printf("%s: %s\n",$name,$ok?'PASS':'FAIL');
  if(in_array(false,$checks,true))exit(1);
