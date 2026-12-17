@@ -135,6 +135,18 @@ if (str_starts_with($path,'/admin')) {
         jp_flash('success','Created a draft business profile. Complete and verify it before publication.');
         jp_redirect('/admin/businesses');
     }
+    if ($path === '/admin/business-edit' && $method === 'GET') {
+        $id=(string)($_GET['id']??'');$business=null;foreach(jp_store_read('businesses') as $b)if(($b['id']??'')===$id){$business=$b;break;}
+        if(!$business){http_response_code(404);jp_admin_page('Not found','<div class="panel">Business profile not found.</div>');exit;}jp_admin_business_edit($business);exit;
+    }
+    if ($path === '/admin/business-update' && $method === 'POST') {
+        jp_verify_csrf();$id=(string)($_POST['id']??'');$name=trim((string)($_POST['name']??''));$category=trim((string)($_POST['category']??''));$location=trim((string)($_POST['location']??''));$phone=preg_replace('/[^0-9+]/','',(string)($_POST['phone']??''))??'';$website=trim((string)($_POST['website']??''));$description=trim((string)($_POST['description']??''));$slug=jp_slug((string)($_POST['slug']??''));$status=(string)($_POST['status']??'draft');
+        if($name===''||$category===''||$location===''||$description===''||$slug===''||!preg_match('/^\+?[0-9]{10,13}$/',$phone)||jp_length($description)>1200||!in_array($status,['draft','published'],true)||($website!==''&&(!filter_var($website,FILTER_VALIDATE_URL)||!in_array(strtolower((string)parse_url($website,PHP_URL_SCHEME)),['http','https'],true)))){jp_flash('error','Check required business details.');jp_redirect('/admin/business-edit?id='.rawurlencode($id));}
+        $updated=jp_store_mutate('businesses',function(array &$rows)use($id,$name,$category,$location,$phone,$website,$description,$slug,$status):bool{
+            foreach($rows as &$b)if(($b['id']??'')===$id){foreach($rows as $other)if(($other['id']??'')!==$id&&($other['slug']??'')===$slug)return false;$b['name']=$name;$b['category']=$category;$b['location']=$location;$b['phone']=$phone;$b['website']=$website;$b['description']=$description;$b['slug']=$slug;$b['status']=$status;$b['public_phone_consent']=!empty($_POST['public_phone_consent']);$b['updated_at']=date(DATE_ATOM);return true;}return false;
+        });
+        if($updated)jp_audit('business_updated',$id,['status'=>$status]);jp_flash($updated?'success':'error',$updated?'Business profile updated.':'Update failed: profile not found or slug already in use.');jp_redirect('/admin/businesses');
+    }
     if ($path === '/admin/business-save' && $method === 'POST') {
         jp_verify_csrf();$name=trim((string)($_POST['name']??''));$category=trim((string)($_POST['category']??''));$location=trim((string)($_POST['location']??''));$phone=preg_replace('/[^0-9+]/','',(string)($_POST['phone']??''))??'';$website=trim((string)($_POST['website']??''));$description=trim((string)($_POST['description']??''));$slug=jp_slug((string)($_POST['slug']??''));if($slug==='')$slug=jp_slug($name);$status=(string)($_POST['status']??'draft');
         if($name===''||$category===''||$location===''||$description===''||!preg_match('/^\+?[0-9]{10,13}$/',$phone)||jp_length($description)>1200||!in_array($status,['draft','published'],true)||($website!==''&&(!filter_var($website,FILTER_VALIDATE_URL)||!in_array(strtolower((string)parse_url($website,PHP_URL_SCHEME)),['http','https'],true)))){jp_flash('error','Check required business details.');jp_redirect('/admin/businesses');}
