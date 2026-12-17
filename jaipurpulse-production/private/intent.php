@@ -134,6 +134,7 @@ function jp_intent_analyze(string $query, array $context = []): array {
     elseif (preg_match('/\b(problem|issue|broken|not working|repair|fix|leak|complaint|overcharged|too expensive)\b/i', $text)) $intentType = 'problem_solving';
     elseif (preg_match('/\b(what is|what are|how do|how does|explain|meaning|guide|requirements|rules|documents)\b/i', $text)) $intentType = 'informational';
     elseif (preg_match('/\b(book|hire|find|need|looking for|want to|buy|sell|rent|order|get a quote|contact|start|launch|enrol|enroll)\b/i', $text)) $intentType = 'transactional';
+    if ($isFollowUp && $intentType === 'exploratory' && !empty($context['intent_type'])) $intentType = (string)$context['intent_type'];
 
     $readiness = 'researching';
     if (preg_match('/\b(just researching|just exploring|not ready|maybe later|someday|thinking about)\b/i', $text)) $readiness = 'researching';
@@ -141,6 +142,7 @@ function jp_intent_analyze(string $query, array $context = []): array {
     elseif (preg_match('/\b(within 7 days|this week|tomorrow|urgent|immediately|asap|ready to book|ready to buy|start next week)\b/i', $text)) $readiness = 'ready_soon';
     elseif (preg_match('/\b(within 30 days|this month|next month|within a month)\b/i', $text)) $readiness = 'ready_soon';
     elseif (preg_match('/\b(within 3 months|3-6 months|six months|next quarter)\b/i', $text)) $readiness = 'planning';
+    if ($isFollowUp && $readiness === 'researching' && !empty($context['readiness'])) $readiness = (string)$context['readiness'];
 
     $localities = ['Jaipur','Mansarovar','Vaishali Nagar','Jagatpura','Malviya Nagar','Pratap Nagar','C-Scheme','Jhotwara','Sanganer','Sitapura','Tonk Road','Ajmer Road','Raja Park','Bani Park','Civil Lines','Vidhyadhar Nagar','Murlipura','Sodala','Shyam Nagar','Durgapura','Patrakar Colony','Dadu Dayal Nagar','Gopalpura','JLN Marg','Nirman Nagar','Pink City'];
     $locality = null;
