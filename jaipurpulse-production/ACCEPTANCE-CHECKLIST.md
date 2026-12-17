@@ -17,8 +17,9 @@
 - [ ] Repeat submissions hit rate limits.
 - [ ] Submit business profile request; verify it appears in pending requests.
 - [ ] Convert a request to a draft, edit it, verify details and publish.
-- [ ] Confirm public phone is hidden unless explicit business-owner permission is recorded.
+- [ ] Confirm public phone and website are hidden unless explicit business-owner permission is recorded.
 - [ ] Submit a request from a business microsite; verify explicit named-provider sharing consent is recorded.
+- [ ] Submit test campaign UTM tags; verify source, medium, campaign, landing path and referrer hostname are recorded without storing the full referrer URL.
 - [ ] Confirm no provider receives lead data automatically.
 - [ ] Update lead status, add internal note, assign a published business and export CSV.
 - [ ] Confirm CSV formula-injection values are escaped.
