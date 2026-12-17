@@ -56,3 +56,5 @@
   .intent-summary h3{font-size:19px}
   .intent-meta span{font-size:8px}
 }
+
+.intent-searchbox input[type=hidden]{display:none!important}
