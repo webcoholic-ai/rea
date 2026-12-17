@@ -28,7 +28,7 @@
   const intentInput=$('#search-query');
   const intentToken=$('#intent-csrf');
   const escapeHtml=(value)=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const toolRoutes={interior_budget:'interior',solar_savings:'solar',home_loan_emi:'emi',marketing_budget:'marketing',construction_budget:'interior'};
+  const toolRoutes={interior_budget:'interior',solar_savings:'solar',home_loan_emi:'emi',marketing_budget:'marketing'};
   function renderIntent(data){
     if(!intentPanel||!intentContent)return;
     const categories=(data.categories||[]).map(c=>'<span class="intent-chip">'+escapeHtml(c.label)+'</span>').join('');
