@@ -72,7 +72,7 @@ if ($path === '/lead' && $method === 'POST') {
     }
     $allowedBudget=['Not decided','Under ₹50,000','₹50,000 – ₹2 lakh','₹2 – ₹5 lakh','₹5 – ₹10 lakh','₹10 – ₹25 lakh','Above ₹25 lakh'];
     if (!in_array($budget,$allowedBudget,true)) $budget='Not decided';
-    $lead=['id'=>bin2hex(random_bytes(12)),'name'=>$name,'phone'=>$phone,'category'=>$category,'location'=>$location,'budget'=>$budget,'timeline'=>$timeline,'details'=>$details,'email'=>'','consent_at'=>date(DATE_ATOM),'status'=>'new','assigned_business_id'=>'','attribution'=>$attribution,'requested_business_id'=>$requestedBusinessId,'share_consent_at'=>($requestedBusinessId!==''?date(DATE_ATOM):''),'admin_note'=>'','created_at'=>date(DATE_ATOM),'updated_at'=>date(DATE_ATOM)];
+    $lead=['id'=>bin2hex(random_bytes(12)),'name'=>$name,'phone'=>$phone,'category'=>$category,'location'=>$location,'budget'=>$budget,'timeline'=>$timeline,'details'=>$details,'email'=>'','consent_at'=>date(DATE_ATOM),'status'=>'new','assigned_business_id'=>'','attribution'=>$attribution,'requested_business_id'=>$requestedBusinessId,'share_consent_at'=>($requestedBusinessId!==''?date(DATE_ATOM):''),'share_consent_business_id'=>$requestedBusinessId,'share_consent_source'=>($requestedBusinessId!==''?'named_business_page':''),'admin_note'=>'','created_at'=>date(DATE_ATOM),'updated_at'=>date(DATE_ATOM)];
     jp_store_mutate('leads',function(array &$rows) use($lead):void { array_unshift($rows,$lead); });
     jp_audit('lead_created',$lead['id'],['category'=>$category]);
     jp_send_notification('New JaipurPulse enquiry','A new consumer enquiry is ready for review. Reference: '.$lead['id'].' | Category: '.$category);
@@ -126,10 +126,16 @@ if (str_starts_with($path,'/admin')) {
         if(!$lead){http_response_code(404);jp_admin_page('Not found','<div class="panel">Enquiry not found.</div>');exit;}jp_admin_lead_detail($lead);exit;
     }
     if ($path === '/admin/lead-update' && $method === 'POST') {
-        jp_verify_csrf();$id=(string)($_POST['id']??'');$status=(string)($_POST['status']??'new');$assignment=(string)($_POST['assigned_business_id']??'');$note=trim((string)($_POST['admin_note']??''));$allowed=['new','contacted','qualified','introduced','won','lost'];
+        jp_verify_csrf();$id=(string)($_POST['id']??'');$status=(string)($_POST['status']??'new');$assignment=(string)($_POST['assigned_business_id']??'');$note=trim((string)($_POST['admin_note']??''));$shareConfirmed=!empty($_POST['share_consent_confirmed']);$allowed=['new','contacted','qualified','introduced','won','lost'];
         if(!in_array($status,$allowed,true)||jp_length($note)>1000){jp_flash('error','Invalid update.');jp_redirect('/admin/leads');}
         if($assignment!==''){$found=false;foreach(jp_store_read('businesses') as $b)if(($b['id']??'')===$assignment&&($b['status']??'')==='published')$found=true;if(!$found){jp_flash('error','Select a published business or leave the assignment blank.');jp_redirect('/admin/lead?id='.rawurlencode($id));}}
-        $updated=jp_store_mutate('leads',function(array &$rows)use($id,$status,$assignment,$note):bool{foreach($rows as &$lead)if(($lead['id']??'')===$id){$lead['status']=$status;$lead['assigned_business_id']=$assignment;$lead['admin_note']=$note;$lead['updated_at']=date(DATE_ATOM);return true;}return false;});
+        $updated=jp_store_mutate('leads',function(array &$rows)use($id,$status,$assignment,$note,$shareConfirmed):bool{foreach($rows as &$lead)if(($lead['id']??'')===$id){
+            $currentConsentBusiness=(string)($lead['share_consent_business_id']??'');
+            if($shareConfirmed){if($assignment==='')return false;$lead['share_consent_at']=date(DATE_ATOM);$lead['share_consent_business_id']=$assignment;$lead['share_consent_source']='admin_confirmed';}
+            elseif($assignment!==$currentConsentBusiness){$lead['share_consent_at']='';$lead['share_consent_business_id']='';$lead['share_consent_source']='';}
+            if($status==='introduced'&&($assignment===''||empty($lead['share_consent_at'])||($lead['share_consent_business_id']??'')!==$assignment))return false;
+            $lead['status']=$status;$lead['assigned_business_id']=$assignment;$lead['admin_note']=$note;$lead['updated_at']=date(DATE_ATOM);return true;
+        }return false;});
         if($updated)jp_audit('lead_updated',$id,['status'=>$status,'assigned'=>($assignment!=='')]);jp_flash($updated?'success':'error',$updated?'Enquiry updated.':'Enquiry not found.');jp_redirect('/admin/lead?id='.rawurlencode($id));
     }
     if ($path === '/admin/lead-delete' && $method === 'POST') {
