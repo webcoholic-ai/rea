@@ -39,7 +39,7 @@ Recommended layout:
 4. Copy `private/config.example.php` to `private/config.php`. Set `base_url`, generate a unique 64-character hex `app_key`, set `secure_cookies=true`, and configure the notification addresses. Never commit `config.php`.
 5. Ensure PHP can write to `private/data/`. Set directory permissions to 700 and files to 600 where the hosting plan permits.
 6. Confirm the private directory cannot be opened over HTTP. Because it is outside `public_html`, it should not be routable.
-7. Upload the `tools/` directory as a sibling of `public_html` and `private/`. It contains CLI-only setup and retention scripts; do not place it under the public document root. From the domain root, run `php tools/create_admin.php your-email@example.com` using Hostinger Terminal/SSH. Store the generated password in a password manager.
+7. Upload the `tools/` directory as a sibling of `public_html` and `private/`. It contains CLI-only setup and retention scripts; do not place it under the public document root. From the domain root, run `php tools/create_admin.php your-email@example.com` using Hostinger Terminal/SSH. Store the generated password in a password manager. Add a monthly Hostinger cron to run `php /home/ACCOUNT/domains/DOMAIN/tools/retention_cleanup.php`.
 8. Visit `https://DOMAIN/health` to check runtime readiness, then sign in at `/admin/login`.
 9. Enable automatic off-site backups in Hostinger. Test a restore before importing real customer data.
 
