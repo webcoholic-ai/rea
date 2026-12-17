@@ -23,7 +23,77 @@
     render();
   }
   const search=$('#site-search');
-  if(search) search.addEventListener('submit',e=>{e.preventDefault();const q=($('#search-query')?.value||'').toLowerCase();const category=document.querySelector('[data-search*="'+q.replace(/[^a-z ]/g,'').split(' ')[0]+'"]');if(/solar|emi|budget|calculator|cost/.test(q))location.hash='tools';else if(/business|agency|marketing|website|seo/.test(q))location.hash='business';else if(category)location.hash='lead';else location.hash='explore';});
+  const intentPanel=$('#intent-results');
+  const intentContent=$('#intent-result-content');
+  const intentInput=$('#search-query');
+  const intentToken=$('#intent-csrf');
+  const escapeHtml=(value)=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const toolRoutes={interior_budget:'interior',solar_savings:'solar',home_loan_emi:'emi',marketing_budget:'marketing',construction_budget:'interior'};
+  function renderIntent(data){
+    if(!intentPanel||!intentContent)return;
+    const categories=(data.categories||[]).map(c=>'<span class="intent-chip">'+escapeHtml(c.label)+'</span>').join('');
+    const context=data.context||{};
+    const contextItems=[context.locality,context.budget,context.timeline].filter(Boolean);
+    const entities=data.entities||{};
+    const entityLabels=[];
+    if(entities.bedrooms)entityLabels.push(entities.bedrooms+' bedrooms');
+    if(entities.area_sqft)entityLabels.push(Number(entities.area_sqft).toLocaleString('en-IN')+' sq ft');
+    if(entities.plot_area_sqyd)entityLabels.push(entities.plot_area_sqyd+' sq yd plot');
+    if(entities.guest_count)entityLabels.push(entities.guest_count+' guests');
+    const journey=data.journey;
+    const journeyHtml=journey?'<div class="intent-journey"><b>'+escapeHtml(journey.label)+'</b><ol>'+journey.steps.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ol></div>':'';
+    const tools=(data.recommended_tools||[]).map(t=>{
+      const route=toolRoutes[t.id]||'';
+      return '<button type="button" class="intent-tool" '+(route?'data-open-tool="'+route+'"':'data-tool-planned="1"')+'><span>'+escapeHtml(t.label)+'</span><small>'+(route?'Open utility →':'Planned utility')+'</small></button>';
+    }).join('');
+    const question=data.clarifying_question?'<div class="intent-question"><b>One useful question</b><p>'+escapeHtml(data.clarifying_question)+'</p><small>Reply in the search box above; your search context is kept for this session.</small></div>':'';
+    const primary=(data.categories||[])[0];
+    const confidence=Math.round((Number(data.confidence)||0)*100);
+    intentContent.innerHTML=
+      '<div class="intent-summary"><h3>'+(data.query_understood?'Here is what we understood':'Let us narrow that down')+'</h3><p>'+(primary?'Your main area is <b>'+escapeHtml(primary.label)+'</b>. We also found these connected needs:':'We could not confidently map this to a supported category yet.')+'</p><div class="intent-chips">'+categories+'</div></div>'+
+      (contextItems.length||entityLabels.length?'<div class="intent-context"><b>Context detected</b><div class="intent-chips">'+contextItems.concat(entityLabels).map(x=>'<span class="intent-context-chip">'+escapeHtml(x)+'</span>').join('')+'</div></div>':'')+
+      '<div class="intent-meta"><span>'+escapeHtml(String(data.intent_type||'exploratory').replace(/_/g,' '))+'</span><span>'+escapeHtml(String(data.readiness||'researching').replace(/_/g,' '))+'</span><span>'+confidence+'% classification confidence</span></div>'+
+      journeyHtml+
+      (tools?'<div class="intent-tools"><b>Useful next steps</b><div class="intent-tool-grid">'+tools+'</div></div>':'')+
+      question+
+      '<div class="intent-coverage"><b>Provider availability</b><p>'+escapeHtml(data.coverage?.message||'No live provider availability is connected to this search yet.')+'</p></div>'+
+      '<p class="intent-privacy">Your raw search text is not stored in intent analytics. No contact details are requested.</p>';
+    intentPanel.hidden=false;
+  }
+  if(search) search.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const query=(intentInput?.value||'').trim();
+    if(!query||!intentContent)return;
+    const button=search.querySelector('button[type="submit"]');
+    const original=button?.textContent||'Understand →';
+    if(button){button.disabled=true;button.textContent='Understanding…';}
+    intentPanel.hidden=false;
+    intentContent.innerHTML='<p class="intent-loading">Understanding your requirement and connected needs…</p>';
+    try{
+      const response=await fetch('/intent-search',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':intentToken?.value||''},body:JSON.stringify({query}),credentials:'same-origin'});
+      const payload=await response.json();
+      if(!response.ok||!payload.ok)throw new Error(payload.error||'Search could not be processed.');
+      renderIntent(payload.analysis);
+      intentPanel.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }catch(error){
+      intentContent.innerHTML='<div class="intent-question"><b>Search unavailable</b><p>'+escapeHtml(error.message||'Please try again.')+'</p></div>';
+      intentPanel.hidden=false;
+    }finally{
+      if(button){button.disabled=false;button.textContent=original;}
+    }
+  });
+  document.querySelectorAll('[data-intent-example]').forEach(button=>button.addEventListener('click',()=>{
+    if(intentInput){intentInput.value=button.dataset.intentExample||'';search?.requestSubmit();}
+  }));
+  $('#intent-close')?.addEventListener('click',()=>{if(intentPanel)intentPanel.hidden=true;});
+  intentContent?.addEventListener('click',event=>{
+    const button=event.target.closest('[data-open-tool]');
+    if(button){
+      const tab=document.querySelector('.tool-tab[data-tool="'+button.dataset.openTool+'"]');
+      if(tab){tab.click();document.querySelector('#tools')?.scrollIntoView({behavior:'smooth'});}
+      else document.querySelector('#tools')?.scrollIntoView({behavior:'smooth'});
+    }
+  });
   document.querySelectorAll('form.confirm-delete').forEach(form=>form.addEventListener('submit',e=>{if(!window.confirm('Permanently delete this enquiry and its personal data?'))e.preventDefault();}));
   document.querySelectorAll('form').forEach(form=>form.addEventListener('submit',e=>{const submit=form.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.dataset.label=submit.textContent;submit.textContent='Submitting…';}}));
   document.querySelectorAll('form[onsubmit]').forEach(form=>form.removeAttribute('onsubmit'));
