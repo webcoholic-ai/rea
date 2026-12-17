@@ -171,6 +171,7 @@ if (str_starts_with($path,'/admin')) {
     jp_require_admin();
     if ($path === '/admin' && $method === 'GET') { jp_admin_dashboard(); exit; }
     if ($path === '/admin/leads' && $method === 'GET') { jp_admin_leads(); exit; }
+    if ($path === '/admin/intents' && $method === 'GET') { jp_admin_intents(); exit; }
     if ($path === '/admin/lead' && $method === 'GET') {
         $id=(string)($_GET['id']??'');$lead=null;foreach(jp_store_read('leads') as $item)if(($item['id']??'')===$id){$lead=$item;break;}
         if(!$lead){http_response_code(404);jp_admin_page('Not found','<div class="panel">Enquiry not found.</div>');exit;}jp_admin_lead_detail($lead);exit;
