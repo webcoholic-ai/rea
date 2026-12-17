@@ -13,6 +13,8 @@ PHP 8.1+, vanilla HTML/CSS/JavaScript and JSON file storage. Designed for a sing
 - JSON data files are stored outside the public document root.
 
 ## Intelligence-system product direction
+The commercial direction is Jaipur-first vendor supply with a worldwide audience researching Jaipur services, purchases and projects. The blueprint also defines a validation layer that distinguishes vendor claims from checked evidence, plus an illustrative six-month ₹10–20 lakh monthly revenue operating target. These are strategic targets and proposed capabilities, not proven traction or current app functionality.
+
 
 See [INTELLIGENCE-SYSTEM-BLUEPRINT.md](INTELLIGENCE-SYSTEM-BLUEPRINT.md) for the consumer decision-support model, category-specific tools, progressive smart forms, requirement-quality rubric, vendor marketing-efficiency product, demand intelligence architecture, consent model, founder workflows, KPIs and phased delivery roadmap. This is the product blueprint; the listed capabilities are not all implemented yet. The current application remains a pilot baseline with a limited calculator set and generic lead form.
 
