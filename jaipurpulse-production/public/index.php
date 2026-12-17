@@ -89,7 +89,8 @@ if ($path === '/intent-search' && $method === 'POST') {
     $context = is_array($_SESSION['jp_intent_context'] ?? null) ? $_SESSION['jp_intent_context'] : [];
     $analysis = jp_intent_analyze($query, $context);
     $nextContext = $analysis['context'] ?? [];
-    if (!empty($analysis['entities'])) $nextContext['entities'] = array_merge($context['entities'] ?? [], $analysis['entities']);
+    $nextContext['categories'] = array_values(array_column($analysis['categories'] ?? [], 'id'));
+    if (!empty($analysis['entities'])) $nextContext['entities'] = $analysis['entities'];
     $_SESSION['jp_intent_context'] = array_filter($nextContext, static fn($value): bool => $value !== null && $value !== '');
     jp_intent_record($analysis);
     echo json_encode(['ok'=>true,'analysis'=>$analysis], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
