@@ -1,6 +1,8 @@
 const $ = (selector) => document.querySelector(selector);
 const money = (value) => new Intl.NumberFormat("en-IN", {style:"currency",currency:"INR",maximumFractionDigits:0}).format(value);
 $("#year").textContent = new Date().getFullYear();
+$("#calculator-panel").addEventListener("input", (event) => { if (activeTool === "interior" && ["home-area", "finish-level"].includes(event.target.id)) calculateInterior(); });
+$("#calculator-panel").addEventListener("change", (event) => { if (activeTool === "interior" && ["home-area", "finish-level"].includes(event.target.id)) calculateInterior(); });
 
 const toolContent = {
   interior:{title:"Plan your interior budget",description:"Start with your home size and the finish level you have in mind.",label:"FREE TOOL / 01",status:"Instant estimate"},
