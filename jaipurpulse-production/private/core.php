@@ -130,7 +130,7 @@ function jp_capture_attribution(array $input): array {
 
 function jp_safe_csv(string $value): string {
     $value = str_replace(["\r", "\n"], ' ', $value);
-    return preg_match('/^[=+\-@\t]/', $value) ? "'" . $value : $value;
+    return preg_match('/^[\s\x00-\x20]*[=+\-@]/', $value) ? "'" . $value : $value;
 }
 function jp_send_notification(string $subject, string $body): void {
     $config = jp_config();
