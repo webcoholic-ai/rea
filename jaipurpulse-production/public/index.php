@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 $private = getenv('JP_PRIVATE_PATH') ?: dirname(__DIR__) . '/private';
 require_once rtrim($private, DIRECTORY_SEPARATOR) . '/core.php';
+require_once rtrim($private, DIRECTORY_SEPARATOR) . '/intent.php';
 require_once rtrim($private, DIRECTORY_SEPARATOR) . '/views.php';
 
 try { $config = jp_config(); }
@@ -62,6 +63,36 @@ if ($path === '/health' && $method === 'GET') {
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode(['status'=>$ok?'ok':'degraded','php'=>PHP_VERSION,'storage_writable'=>$ok], JSON_UNESCAPED_SLASHES);
     } catch (Throwable $e) { http_response_code(503); header('Content-Type: application/json; charset=utf-8'); echo '{"status":"degraded"}'; }
+    exit;
+}
+if ($path === '/intent-search' && $method === 'POST') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    $csrf = (string)($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+    if ($csrf === '' || !hash_equals(jp_csrf_token(), $csrf)) {
+        http_response_code(419);
+        echo json_encode(['error'=>'Your search session expired. Refresh the page and try again.']);
+        exit;
+    }
+    if (!jp_rate_limit('intent_search', 30, 600)) {
+        http_response_code(429);
+        echo json_encode(['error'=>'Please pause briefly before trying another search.']);
+        exit;
+    }
+    $payload = json_decode((string)file_get_contents('php://input'), true);
+    $query = is_array($payload) ? trim((string)($payload['query'] ?? '')) : '';
+    if ($query === '' || jp_length($query) > 500) {
+        http_response_code(422);
+        echo json_encode(['error'=>'Enter a search of up to 500 characters.']);
+        exit;
+    }
+    $context = is_array($_SESSION['jp_intent_context'] ?? null) ? $_SESSION['jp_intent_context'] : [];
+    $analysis = jp_intent_analyze($query, $context);
+    $nextContext = $analysis['context'] ?? [];
+    if (!empty($analysis['entities'])) $nextContext['entities'] = array_merge($context['entities'] ?? [], $analysis['entities']);
+    $_SESSION['jp_intent_context'] = array_filter($nextContext, static fn($value): bool => $value !== null && $value !== '');
+    jp_intent_record($analysis);
+    echo json_encode(['ok'=>true,'analysis'=>$analysis], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
 if ($path === '/' && $method === 'GET') { jp_home(); exit; }
