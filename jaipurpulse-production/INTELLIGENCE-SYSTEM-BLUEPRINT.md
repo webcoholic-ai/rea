@@ -19,26 +19,31 @@ The operating loop is: **Understand intent → Help the user → Capture useful 
 
 No phone number or login for ordinary tools. Show a useful result before any conversion CTA. Never make a calculator a disguised phone-number gate. Distinguish user-confirmed facts from assumptions and inferred signals. Do not present estimates as local quotes. Cite and date local data. Do not request exact locality unless it changes the result or matching.
 
-## 2. Category tool and utility roadmap
+## 2. Revenue-led category and utility roadmap
 
-| Category | Consumer tools | High-value qualification inputs | Useful outcome |
-|---|---|---|---|
-| Home interiors | Room-wise budget planner, scope builder, finish comparison, renovation checklist, timeline, quote comparison | Property type, BHK, area, possession, rooms, scope, finish, budget, locality, start window, BOQ/design readiness | Structured interior project brief |
-| Modular kitchen | Layout planner, linear-foot estimator, material/hardware comparison, storage and appliance planner | Kitchen shape/dimensions, layout, material, hardware tier, appliances, budget, site readiness | Kitchen design/measurement brief |
-| Solar | System-size estimator, bill-offset calculator, roof checklist, payback sensitivity, subsidy/approval checklist | Monthly units/bill, consumer category, roof type/area, shade, ownership permission, phase, sanctioned load if known | Site-survey brief |
-| Property | EMI/affordability, rent-vs-buy, locality decision matrix, purchase-readiness and document checklists | Buy/rent/invest, property type, localities, budget, funding readiness, size, possession horizon, must-haves | Buyer/renter brief |
-| Construction/renovation | Scope estimator, BOQ checklist, contractor comparison, milestone/payment planner | New build/renovation, plot/built-up area, floors, scope, drawings, approvals, materials, budget, start date | Project scope |
-| Lift/elevator | Capacity/use-case guide, shaft feasibility, lifecycle-cost worksheet | Building type, floors/stops, new/retrofit, shaft dimensions, capacity, accessibility, backup, timeline | Technical site assessment |
-| Events/weddings | Budget allocator, guest planner, venue capacity, vendor checklist, run-sheet | Event/date, guest count, venue status, locality, budget, services, style, decision stage | Event brief |
-| Kids/education | Activity finder, age-stage planner, schedule planner, fee comparison | Age band (not exact DOB), goal, timing, locality/commute, budget, start date | Parent-authorized enquiry |
-| Pets | Care schedule, boarding/daycare comparison, adoption preparation | Pet type/size band, service, dates, locality, essential care constraints | Service request |
-| Lifestyle/home services | Maintenance calendar, service frequency planner, quote scope builder | Job, property type, issue/scope, frequency, urgency, access constraints, locality, budget | Specific service job |
-| Professional services | Consultation readiness, scope/fee comparison, document checklist | Service, desired outcome, stage, complexity, preferred mode, budget, deadline | Scoped consultation |
+JaipurPulse has nine commercial verticals. Property is the primary revenue engine; Home Construction, Interiors and Improvement is the second. Core consumer calculators and utilities remain free.
+
+| Vertical | Core subcategories | Intentful free consumer tools |
+|---|---|---|
+| Property, Plots, Villas & Investment | Plots, villas, houses, apartments, builder floors, new projects, resale, rentals, commercial property, farmhouses, industrial property, builders, brokers, property management, home-loan support | Plot affordability, home EMI, rent-vs-buy, investment yield, locality comparison, plot-size/construction potential, buyer readiness, site-visit and due-diligence checklists |
+| Home Construction, Interiors & Improvement | Architects, turnkey construction, civil contractors, interiors, modular kitchens, wardrobes, tiles, marble, sanitaryware, flooring, paint, doors/windows, glass, lighting, solar, lifts, HVAC, automation, waterproofing, materials and maintenance | Construction budget, BOQ checklist, room-wise interiors, kitchen estimator, tile/paint quantities, solar sizing/payback, lift feasibility, quote and contractor comparison |
+| Health, Fitness & Wellness (non-clinical) | Gyms, yoga, personal trainers, sports academies, physiotherapy, mobility, Pilates, wellness classes | Gym cost comparison, trainer package planner, class finder, fitness budget, schedule comparison; no diagnosis or medical treatment |
+| Food, Home Bakers & Cloud Kitchens | Home bakers, custom cakes, home chefs, tiffin, cloud kitchens, restaurants, caterers, specialty foods | Cake serving estimator, party food quantity, catering per-guest budget, tiffin cost, menu/package comparison |
+| Events, Weddings & Celebrations | Planners, venues, decorators, photographers, videographers, caterers, DJs, entertainers, makeup, mehendi, rentals, invitations, gifting, logistics | Wedding budget, guest/food estimator, venue capacity, decor budget, photography packages, event checklist and vendor brief |
+| Beauty, Grooming & Personal Care | Salons, barbers, bridal/party makeup, hair, nails, mehendi, spas, home beauty, styling | Bridal beauty budget, package comparison, at-home vs salon cost, portfolio/style brief, appointment request |
+| Kids, Education & Learning | Tuition, coaching, preschool, daycare, coding, robotics, dance, music, art, sports, camps and activities | Class finder, tuition budget, schedule planner, activity cost, coaching comparison and trial-class request |
+| Digital, IT & Business Services | Website/ecommerce, apps, software, AI automation, cloud, IT support, SEO, digital marketing, social media, branding, design, printing | Website project estimator, marketing budget/CAC, ad-spend leakage, SEO readiness, CRM readiness, agency scope comparison |
+| Creators, Influencers & Content Partners | Micro-influencers, UGC, local pages, reel makers, photographers, videographers, editors, campaign promoters | Creator rate estimator, media-kit builder, campaign brief, deliverable/usage-rights calculator, referral tracker and earnings ledger |
+
+Every category and subcategory should have a tool or utility only where it materially helps a consumer make a decision. Do not create meaningless calculators for every taxonomy leaf. Each tool must produce a useful result before asking for contact details.
 
 ### Build order
-Wave 1: interior project planner; modular kitchen planner; solar system/savings estimator; construction scope builder; property affordability/locality tool; vendor marketing leakage calculator.
-Wave 2: lift feasibility; wedding/event planner; home-maintenance planner; kids activity fit finder; pet-care planner.
-Wave 3: saved projects, quote comparison, appointment preparation and outcome tracking.
+1. Property: plot affordability, home affordability/EMI, locality comparison, investment yield sensitivity, buyer brief.
+2. Home construction: construction budget, interior budget, modular kitchen estimator, BOQ checklist, solar savings, lift feasibility.
+3. Events and food: wedding/event budget, guest/catering estimator, cake and home-baker order brief.
+4. Fitness and beauty: gym/trainer comparison, class finder, bridal/beauty package comparison.
+5. Kids/learning: class finder, fee/schedule comparison and activity planner.
+6. Digital/IT and creators: marketing leakage/CAC, website budget, creator campaign and rate tools.
 
 Core calculations must be deterministic, tested, bounded and versioned. Every estimate needs assumptions and a not-a-quotation disclaimer. Local rates require a source, review date and owner before being called Jaipur market data.
 
@@ -97,11 +102,13 @@ Vendor utilities:
 Do not promise guaranteed sales or guaranteed lower ad spend. Demonstrate better context, less out-of-area/out-of-scope waste, permissioned introductions, demand visibility and measurable funnel outcomes.
 
 ### Commercial model to validate
-- Free verified profile: facts and service coverage; no privileged lead access.
-- Insights subscription: local demand and funnel tools.
-- Qualified-opportunity fee: only for accepted, consented, category-fit introductions, with clear duplicate/invalid/out-of-scope credit policy.
-- Growth partner: monthly operating review, campaign diagnosis and conversion coaching.
-- Never sell raw personal data. Charge for intelligence, workflow and permissioned business opportunities. Validate willingness to pay with interviews and paid pilots before setting prices.
+- Consumers use all core calculators, utilities, discovery and comparison journeys free.
+- Primary vendor subscription hypothesis: ₹2,000–₹3,000/month for high-intent categories when JaipurPulse demonstrates relevant enquiries and measurable value.
+- Subscription value includes vendor storefront, structured lead inbox, requirement context, response tracking, monthly funnel/ROI report and category-relevant intelligence.
+- Optional add-ons: creator campaigns, content production, premium microsite/catalogue, managed marketing and additional service coverage.
+- Low-ticket neighbourhood retailers may use free profiles, offers, catalogues and tracked campaigns; do not force a lead subscription where one converted customer cannot justify it.
+- Qualified-opportunity or success fees may be tested separately with transparent written terms; avoid double charging the same transaction without explicit agreement.
+- Never promise a fixed lead count, guaranteed sales, ROI or Meta-ad savings. Compare acquisition economics using vendor-provided baseline data. Never sell raw personal data.
 
 ## 5. Intelligence architecture and data model
 Core domains:
@@ -146,7 +153,7 @@ Always show denominator, time window and data source. Separate platform-observed
 
 ## 9. Delivery roadmap
 Phase 0: taxonomy, locality dictionary, event dictionary, consent/privacy/retention, versioned form schemas.
-Phase 1: deterministic consumer tools for interiors, kitchen, solar, property and construction; progressive forms; optional structured brief; anonymous non-PII events.
+Phase 1: free deterministic tools for property plots/villas/investment and home construction/interiors/kitchen/solar/lifts; progressive category forms; optional structured brief; anonymous non-PII events.
 Phase 2: founder requirement inbox, completeness view, manual provider fit, consent gate, introduction audit, outcome tracking and privacy-safe demand pulse.
 Phase 3: vendor marketing/funnel calculators, baseline onboarding, monthly reports and paid pilots.
 Phase 4: saved projects, evidence-based locality recommendations, optional AI clarification/summaries, role-based vendor portal, billing and database migration.
