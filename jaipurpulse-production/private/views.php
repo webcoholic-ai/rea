@@ -61,7 +61,34 @@ function jp_admin_login(string $error = ''): void {
     ob_start(); ?><main class="admin-wrap"><div class="admin-card"><div class="eyebrow">JAIPURPULSE · PRIVATE ADMIN</div><h1>Founder sign in</h1><p>Access the enquiry pipeline and business profiles.</p><?php if($error): ?><div class="error"><?php echo jp_h($error); ?></div><?php endif; ?><form method="post" action="/admin/login"><input type="hidden" name="_csrf" value="<?php echo jp_h(jp_csrf_token()); ?>"><label>Email<input type="email" name="email" required autocomplete="username"></label><label>Password<input type="password" name="password" required autocomplete="current-password"></label><button class="button dark" type="submit">Sign in</button></form><a href="/">← Back to JaipurPulse</a></div></main><?php jp_layout('Admin sign in', ob_get_clean()); 
 }
 function jp_admin_page(string $title, string $body): void {
-    ob_start(); ?><main class="admin-main"><aside class="admin-nav"><div class="eyebrow">FOUNDER WORKSPACE</div><a href="/admin">Overview</a><a href="/admin/leads">Consumer leads</a><a href="/admin/businesses">Businesses</a><a href="/admin/audit">Audit log</a><a href="/admin/password">Change password</a><form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<?php echo jp_h(jp_csrf_token()); ?>"><button type="submit">Sign out</button></form></aside><section class="admin-content"><div class="admin-head"><div><div class="eyebrow">PRIVATE ADMINISTRATION</div><h1><?php echo jp_h($title); ?></h1></div><span><?php echo jp_h((string)($_SESSION['admin_email'] ?? '')); ?></span></div><?php if($m=jp_flash('success')): ?><div class="notice"><?php echo jp_h($m); ?></div><?php endif; ?><?php if($m=jp_flash('error')): ?><div class="error"><?php echo jp_h($m); ?></div><?php endif; ?><?php echo $body; ?></section></main><?php jp_layout($title, ob_get_clean()); 
+    ob_start(); ?><main class="admin-main"><aside class="admin-nav"><div class="eyebrow">FOUNDER WORKSPACE</div><a href="/admin">Overview</a><a href="/admin/leads">Consumer leads</a><a href="/admin/intents">Search intelligence</a><a href="/admin/businesses">Businesses</a><a href="/admin/audit">Audit log</a><a href="/admin/password">Change password</a><form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<?php echo jp_h(jp_csrf_token()); ?>"><button type="submit">Sign out</button></form></aside><section class="admin-content"><div class="admin-head"><div><div class="eyebrow">PRIVATE ADMINISTRATION</div><h1><?php echo jp_h($title); ?></h1></div><span><?php echo jp_h((string)($_SESSION['admin_email'] ?? '')); ?></span></div><?php if($m=jp_flash('success')): ?><div class="notice"><?php echo jp_h($m); ?></div><?php endif; ?><?php if($m=jp_flash('error')): ?><div class="error"><?php echo jp_h($m); ?></div><?php endif; ?><?php echo $body; ?></section></main><?php jp_layout($title, ob_get_clean()); 
+}
+function jp_admin_intents(): void {
+    $events = jp_store_read('intent_events');
+    $categoryCounts = []; $localityCounts = []; $typeCounts = []; $readinessCounts = []; $journeyCounts = [];
+    $cutoff = time() - 30 * 86400;
+    $recent = array_values(array_filter($events, static fn(array $e): bool => (strtotime((string)($e['at'] ?? '')) ?: 0) >= $cutoff));
+    foreach ($recent as $event) {
+        foreach (($event['categories'] ?? []) as $category) $categoryCounts[$category] = ($categoryCounts[$category] ?? 0) + 1;
+        $locality = (string)($event['locality'] ?? '');
+        if ($locality !== '') $localityCounts[$locality] = ($localityCounts[$locality] ?? 0) + 1;
+        $type = (string)($event['intent_type'] ?? 'unknown');
+        $typeCounts[$type] = ($typeCounts[$type] ?? 0) + 1;
+        $readiness = (string)($event['readiness'] ?? 'unknown');
+        $readinessCounts[$readiness] = ($readinessCounts[$readiness] ?? 0) + 1;
+        $journey = (string)($event['journey'] ?? '');
+        if ($journey !== '') $journeyCounts[$journey] = ($journeyCounts[$journey] ?? 0) + 1;
+    }
+    arsort($categoryCounts); arsort($localityCounts); arsort($typeCounts); arsort($readinessCounts); arsort($journeyCounts);
+    $labels = [];
+    foreach (jp_intent_catalog() as $id => $item) $labels[$id] = $item['label'];
+    ob_start(); ?>
+    <div class="stats"><div><small>Intent events · 30 days</small><strong><?php echo count($recent); ?></strong></div><div><small>Categories detected</small><strong><?php echo count($categoryCounts); ?></strong></div><div><small>Localities mentioned</small><strong><?php echo count($localityCounts); ?></strong></div><div><small>Connected journeys</small><strong><?php echo array_sum($journeyCounts); ?></strong></div></div>
+    <div class="panel"><h2>Category demand</h2><?php if (!$recent): ?><p class="empty">No intent searches captured yet. These insights will populate as consumers use contextual search.</p><?php else: foreach ($categoryCounts as $id => $count): ?><p class="insight-row"><span><?php echo jp_h($labels[$id] ?? $id); ?></span><b><?php echo $count; ?></b></p><?php endforeach; endif; ?></div>
+    <div class="insight-grid"><div class="panel"><h2>Locality signals</h2><?php if (!$localityCounts): ?><p class="empty">No locality signals yet.</p><?php else: foreach ($localityCounts as $label => $count): ?><p class="insight-row"><span><?php echo jp_h($label); ?></span><b><?php echo $count; ?></b></p><?php endforeach; endif; ?></div><div class="panel"><h2>Intent types</h2><?php foreach ($typeCounts as $label => $count): ?><p class="insight-row"><span><?php echo jp_h(str_replace('_',' ',$label)); ?></span><b><?php echo $count; ?></b></p><?php endforeach; ?></div><div class="panel"><h2>Decision readiness</h2><?php foreach ($readinessCounts as $label => $count): ?><p class="insight-row"><span><?php echo jp_h(str_replace('_',' ',$label)); ?></span><b><?php echo $count; ?></b></p><?php endforeach; ?></div></div>
+    <div class="panel"><h2>Cross-category journeys</h2><?php if (!$journeyCounts): ?><p class="empty">Connected journeys will appear when a search expresses multiple related needs.</p><?php else: foreach ($journeyCounts as $label => $count): ?><p class="insight-row"><span><?php echo jp_h(str_replace('_',' ',$label)); ?></span><b><?php echo $count; ?></b></p><?php endforeach; endif; ?></div>
+    <div class="panel"><h2>Privacy and interpretation</h2><p>These are first-party intent signals, not verified market demand or transaction forecasts. The system stores structured category, intent, coarse locality, budget band and readiness signals. It does not store raw search text, contact details, exact addresses or IP addresses in this event dataset. Events are retained for up to 90 days.</p></div>
+    <?php jp_admin_page('Search intent intelligence', ob_get_clean());
 }
 function jp_admin_dashboard(): void {
     $leads=jp_store_read('leads');$businesses=jp_store_read('businesses');$intakes=array_values(array_filter(jp_store_read('business_intake'),fn($x)=>(($x['status']??'pending')==='pending')));
