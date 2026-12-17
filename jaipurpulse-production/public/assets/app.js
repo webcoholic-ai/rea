@@ -95,6 +95,6 @@
     }
   });
   document.querySelectorAll('form.confirm-delete').forEach(form=>form.addEventListener('submit',e=>{if(!window.confirm('Permanently delete this enquiry and its personal data?'))e.preventDefault();}));
-  document.querySelectorAll('form').forEach(form=>form.addEventListener('submit',e=>{const submit=form.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.dataset.label=submit.textContent;submit.textContent='Submitting…';}}));
+  document.querySelectorAll('form:not(#site-search)').forEach(form=>form.addEventListener('submit',e=>{const submit=form.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.dataset.label=submit.textContent;submit.textContent='Submitting…';}}));
   document.querySelectorAll('form[onsubmit]').forEach(form=>form.removeAttribute('onsubmit'));
 })();
