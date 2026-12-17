@@ -26,6 +26,9 @@ try{
  $checks['intent_readiness_and_timeline']=$analysis['readiness']==='planning' && ($analysis['context']['timeline']??'')==='3–6 months';
  $eventAnalysis=jp_intent_analyze('Compare a wedding venue and catering for 300 guests');
  $checks['cross_category_journey']=($eventAnalysis['journey']['id']??'')==='event_planning' && ($eventAnalysis['entities']['guest_count']??0)===300;
+ $followUp=jp_intent_analyze('Actually 90 lakh',['categories'=>['home','property'],'budget'=>'₹80 lakh','locality'=>'Mansarovar','entities'=>['bedrooms'=>4]]);
+ $checks['session_follow_up_context']=($followUp['primary_category']??'')==='home' && ($followUp['context']['budget']??'')==='₹90 lakh' && ($followUp['context']['locality']??'')==='Mansarovar' && ($followUp['entities']['bedrooms']??0)===4;
+
  $research=jp_intent_analyze('I am just researching yoga classes near me');
  $checks['research_and_clarification']=$research['readiness']==='researching' && $research['clarifying_question']!==null;
  jp_intent_record($analysis);
